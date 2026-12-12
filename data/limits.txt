@@ -1,0 +1,23 @@
+Global ordinary supremum strictly between 4.21532299697413% and 4.21532299697414%.
+ordinary failure cap, k, exact fractional saving, percent
+1/100 1 33/8910200 0.000370
+1/20 1 19/205320 0.009254
+1/10 1 3/8120 0.036946
+11/50 1 1573/889600 0.176821
+1/2 2 1/110 0.909091
+7/10 3 10731/575000 1.866261
+9/10 10 19539646797/595000000000 3.283974
+27 and 29 check, constants, alternation and saving: 87/2 24351/560 3/8120
+10143 exact potential inequalities and 23 attaining cycles passed.
+5460 exact surrogate comparisons passed.
+exponential multiplier cap, k, approximate percent
+1/100 1 0.00125629
+1/20 1 0.03205655
+1/10 1 0.13167019
+11/50 1 0.68239134
+1/4 1 0.89745962
+1/2 1 4.28932188
+7/10 2 11.59144348
+9/10 4 32.15770851
+19/20 6 45.62371622
+99/100 14 70.87726110

@@ -1,0 +1,321 @@
+{
+ "schemaVersion": "1.0",
+ "provenance": "Compiled 12 December 2026 for 0.1.0-candidate from the dated search log kept with the supplied research package, the internal domain review of 12 December 2026 and the introduction (\"What is new here\", \"What is not new\") of the paper. The Evidence Press catalogue (https://evidencepress.org/feed.json) was checked on 12 December 2026; its one freshness release (processor-sharing-freshness) concerns queueing, not open-loop blocklength scheduling, and is not cited. It records scrutiny performed, not historical priority.",
+ "contributionMap": [
+  {
+   "claim": "Theorem 1: a residual R decides in both directions whether repeating a stable length is optimal against one alternative; otherwise an evenly spaced (Sturmian) word at the share minimising J(r) is optimal over all open-loop schedules, including randomised ones",
+   "unit": "statement",
+   "paperLocation": "Theorem 1 (Section 4); equations (2)-(6); proof in Section 5",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "arXiv and web; targeted search log of the supplied research package (47 query strings, private input, not shipped)",
+     "query": "exact title of arXiv 2608.02231; necessity of constant-blocklength tests; open-loop blocklength scheduling; age of information without feedback; constant packet length optimality"
+    },
+    {
+     "date": "2026-12-12",
+     "corpus": "scholarly web, author manuscripts; targeted search log of the supplied research package (47 query strings, private input, not shipped)",
+     "query": "balanced words, mechanical and Sturmian words, most homogeneous configurations, regular sequences, cyclic schedulers with packet drops, two sources open loop"
+    },
+    {
+     "date": "2026-12-12",
+     "corpus": "Semantic Scholar, Crossref and DataCite (internal domain review of the draft)",
+     "query": "core age-of-information literature (Kaul-Yates-Gruteser; Sun et al.; HARQ and erasure-channel age; survey); balanced sequences (Hajek; Altman-Gaujal-Hordijk); Sturmian optimisers (Bullett-Sentenac; Bousch); every DOI of the bibliography checked for title, first author and year"
+    }
+   ],
+   "closestPriorWork": "Wegener and Jorswieck (arXiv 2608.02231): sufficient conditions and the open necessity question; balanced sequences for convex costs (Hajek 1985; Altman, Gaujal and Hordijk 2000, 2003)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "optimality of the balanced word at a given share follows the classical argument once the identity of Section 5 is established; the identity and the two-sided test are the contribution; no priority claim"
+  },
+  {
+   "claim": "The potential identity R = n1(J1 - J0) - (1 - c)(z1 - z0)^2 that turns the cost into a convex pair interaction between occurrences of the alternative",
+   "unit": "method",
+   "paperLocation": "equation (4) (Section 4) and Section 5, equation (7)",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "scholarly web, author manuscripts; targeted search log of the supplied research package (47 query strings, private input, not shipped)",
+     "query": "balanced words, mechanical and Sturmian words, most homogeneous configurations, regular sequences, cyclic schedulers with packet drops, two sources open loop"
+    },
+    {
+     "date": "2026-12-12",
+     "corpus": "public index and arXiv; targeted search log of the supplied research package (47 query strings, private input, not shipped)",
+     "query": "gain bound over constant schedule, shortest packet failure, 4.215, exponential multiplier, affine switching maps, minimum cycle ratio, ergodic optimisation"
+    }
+   ],
+   "closestPriorWork": "multimodularity and balanced sequences (Altman, Gaujal and Hordijk); repulsive pair interactions in lattice-gas models (van Enter, Koivusalo and Miekisz 2020)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the downstream majorisation is classical and credited; the reduction for age with resets, unequal durations and the exponential penalty is derived here; no priority claim"
+  },
+  {
+   "claim": "Answer to the necessity question of Wegener and Jorswieck, with two exact boundary examples",
+   "unit": "identification",
+   "paperLocation": "Section 4.1",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "arXiv and web; targeted search log of the supplied research package (47 query strings, private input, not shipped)",
+     "query": "exact title of arXiv 2608.02231; necessity of constant-blocklength tests; open-loop blocklength scheduling; age of information without feedback; constant packet length optimality"
+    }
+   ],
+   "closestPriorWork": "Wegener and Jorswieck, Theorems 3 and 5 and Section VI-A",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "their tests are necessary up to identified boundary cases; no priority claim"
+  },
+  {
+   "claim": "Theorem 2 and Lemma 3: an optimal finite period for algebraic data; aperiodic optima for some real data",
+   "unit": "statement",
+   "paperLocation": "Theorem 2, Lemma 3 (Section 6), equations (10)-(12)",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "publisher and author PDFs; targeted search log of the supplied research package (47 query strings, private input, not shipped)",
+     "query": "weighted Hecke-Mahler series, irrational slopes, transcendence, minimising measures, periodic approximation rate"
+    }
+   ],
+   "closestPriorWork": "Loxton and van der Poorten 1977, Theorem 8 (imported); Bullett and Sentenac 1994 and Bousch 2000 (Sturmian and transcendental-parameter phenomena in ergodic optimisation)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the transcendence theorem is imported and its hypotheses checked against the original; the connection to periodic scheduling is the contribution; no priority claim"
+  },
+  {
+   "claim": "Theorems 4 and 5: finite-graph lower and upper bounds for any finite menu; existence of optima and a periodic approximation rate",
+   "unit": "statement",
+   "paperLocation": "Theorems 4 and 5 (Section 7), equation (13)",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "public index and arXiv; targeted search log of the supplied research package (47 query strings, private input, not shipped)",
+     "query": "gain bound over constant schedule, shortest packet failure, 4.215, exponential multiplier, affine switching maps, minimum cycle ratio, ergodic optimisation"
+    },
+    {
+     "date": "2026-12-12",
+     "corpus": "publisher and author PDFs; targeted search log of the supplied research package (47 query strings, private input, not shipped)",
+     "query": "weighted Hecke-Mahler series, irrational slopes, transcendence, minimising measures, periodic approximation rate"
+    }
+   ],
+   "closestPriorWork": "Bressaud and Quas 2007, Theorem 2 (imported rate); minimum cycle-ratio methods",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the abstract approximation rate is imported; the transfer to the unbounded state problem and the computable bound are given here; no priority claim"
+  },
+  {
+   "claim": "Theorem 6 and Corollary 7: sharp ceiling G(e) on the saving from mixing for mean age; supremum exp(-T)/9 = 0.0421532299697 over all finite menus; 0.0369% when the shortest length fails at most 10% of the time",
+   "unit": "statement",
+   "paperLocation": "Theorem 6 (Section 8), equations (14)-(15), Table 2; Corollary 7",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "public index and arXiv; targeted search log of the supplied research package (47 query strings, private input, not shipped)",
+     "query": "gain bound over constant schedule, shortest packet failure, 4.215, exponential multiplier, affine switching maps, minimum cycle ratio, ergodic optimisation"
+    },
+    {
+     "date": "2026-12-12",
+     "corpus": "Semantic Scholar, Crossref and DataCite (internal domain review of the draft)",
+     "query": "core age-of-information literature (Kaul-Yates-Gruteser; Sun et al.; HARQ and erasure-channel age; survey); balanced sequences (Hajek; Altman-Gaujal-Hordijk); Sturmian optimisers (Bullett-Sentenac; Bousch); every DOI of the bibliography checked for title, first author and year"
+    }
+   ],
+   "closestPriorWork": "none located; Wegener and Jorswieck give sufficient conditions for constants but no gain bound",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "matching extremal menus are given; no priority claim"
+  },
+  {
+   "claim": "Theorem 8: sharp ceiling Gamma(B) for the exponential age penalty in terms of the multiplier B of a shortest length",
+   "unit": "statement",
+   "paperLocation": "Theorem 8 (Section 9)",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "public index and arXiv; targeted search log of the supplied research package (47 query strings, private input, not shipped)",
+     "query": "gain bound over constant schedule, shortest packet failure, 4.215, exponential multiplier, affine switching maps, minimum cycle ratio, ergodic optimisation"
+    },
+    {
+     "date": "2026-12-12",
+     "corpus": "Semantic Scholar, Crossref and DataCite (internal domain review of the draft)",
+     "query": "core age-of-information literature (Kaul-Yates-Gruteser; Sun et al.; HARQ and erasure-channel age; survey); balanced sequences (Hajek; Altman-Gaujal-Hordijk); Sturmian optimisers (Bullett-Sentenac; Bousch); every DOI of the bibliography checked for title, first author and year"
+    }
+   ],
+   "closestPriorWork": "none located",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "no priority claim"
+  },
+  {
+   "claim": "Theorem 9: complete phase diagram of the five published LDPC lengths in the exponential parameter, with three mixing intervals and peak savings 0.1311%, 0.9869% and 2.1080%; 350 optimal for mean age (51275/93) with ceiling 0.0991%; rounding and sampling sensitivity",
+   "unit": "statement",
+   "paperLocation": "Sections 10-12, Theorem 9, Figure 3",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "arXiv and web; targeted search log of the supplied research package (47 query strings, private input, not shipped)",
+     "query": "exact title of arXiv 2608.02231; necessity of constant-blocklength tests; open-loop blocklength scheduling; age of information without feedback; constant packet length optimality"
+    }
+   ],
+   "closestPriorWork": "Wegener and Jorswieck Section VII-B and Table I (the inputs) and their numerical exploration, which left the exponential case unresolved",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "new calculations on published simulated inputs, not new measurements; no priority claim"
+  },
+  {
+   "claim": "Exact polynomial sign certificates (Descartes bounds, exact rational brackets of width 1e-20) for the transitions and peaks of Theorem 9",
+   "unit": "method",
+   "paperLocation": "Section 10.1, equation (16); code/phase-proof.md",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "public index and arXiv; targeted search log of the supplied research package (47 query strings, private input, not shipped)",
+     "query": "gain bound over constant schedule, shortest packet failure, 4.215, exponential multiplier, affine switching maps, minimum cycle ratio, ergodic optimisation"
+    }
+   ],
+   "closestPriorWork": "standard real-root isolation by Descartes rule of signs",
+   "verdict": "known-cited",
+   "verdictNote": "a standard technique applied to this problem; no priority claim"
+  },
+  {
+   "claim": "Proposition 10 and Section 13: a local dithering test for continuous menus, and a numerical, fit-dependent analysis that no two-length mix beats the best single length on curves fitted to the five points",
+   "unit": "statement",
+   "paperLocation": "Proposition 10 and Section 13, Figure 4",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "arXiv and web; targeted search log of the supplied research package (47 query strings, private input, not shipped)",
+     "query": "exact title of arXiv 2608.02231; necessity of constant-blocklength tests; open-loop blocklength scheduling; age of information without feedback; constant packet length optimality"
+    },
+    {
+     "date": "2026-12-12",
+     "corpus": "public index and arXiv; targeted search log of the supplied research package (47 query strings, private input, not shipped)",
+     "query": "gain bound over constant schedule, shortest packet failure, 4.215, exponential multiplier, affine switching maps, minimum cycle ratio, ergodic optimisation"
+    }
+   ],
+   "closestPriorWork": "continuous blocklength optimisation without feedback for a single code (Yates, Najm, Soljanin and Zhong 2017; Arafa et al. 2020)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "the fitted-curve conclusions are numerical and depend on the fits; no priority claim"
+  },
+  {
+   "claim": "Corollary 11: two sources sharing a link, unrestricted open-loop words, fixed calendar horizon and exponential objectives",
+   "unit": "statement",
+   "paperLocation": "Corollary 11 (Appendix A)",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "scholarly web, author manuscripts; targeted search log of the supplied research package (47 query strings, private input, not shipped)",
+     "query": "balanced words, mechanical and Sturmian words, most homogeneous configurations, regular sequences, cyclic schedulers with packet drops, two sources open loop"
+    }
+   ],
+   "closestPriorWork": "Liyanaarachchi, Ulukus and Akar 2024 (cyclic schedulers for two sources with packet drops)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the balanced placement is theirs; the extension is given with a proof that received lighter checking; no priority claim"
+  }
+ ],
+ "sourcesReadInFull": [
+  {
+   "citation": "Wegener and Jorswieck, Open-loop transmission with discrete blocklengths: characterization of AoI-optimal schedules, arXiv 2608.02231",
+   "usedFor": "the model, problems P1 and P2, the sufficient conditions, Table I and the five error rates",
+   "readWhat": "LaTeX source: Sections I-IV, VI-VIII including the system model and numerical section",
+   "evidenceLocator": "https://doi.org/10.48550/arXiv.2608.02231",
+   "date": "2026-12-12"
+  },
+  {
+   "citation": "Loxton and van der Poorten, Arithmetic properties of certain functions in several variables III, Bull. Austral. Math. Soc. 16 (1977)",
+   "usedFor": "the transcendence step of Lemma 3",
+   "readWhat": "Theorem 8 (p. 40) and its hypotheses, in the original",
+   "evidenceLocator": "https://doi.org/10.1017/S0004972700022978",
+   "date": "2026-12-12"
+  },
+  {
+   "citation": "Bressaud and Quas, Rate of approximation of minimizing measures, Nonlinearity 20 (2007)",
+   "usedFor": "the approximation rate in Theorem 5",
+   "readWhat": "Theorem 2 (author copy)",
+   "evidenceLocator": "https://doi.org/10.1088/0951-7715/20/4/003",
+   "date": "2026-12-12"
+  },
+  {
+   "citation": "Liyanaarachchi, Ulukus and Akar, Minimizing the age of two heterogeneous sources with packet drops via cyclic schedulers (Asilomar 2024)",
+   "usedFor": "credit for balanced placement with two sources (Corollary 11)",
+   "readWhat": "Section III onwards, Algorithms 1-2 (author manuscript)",
+   "evidenceLocator": "https://doi.org/10.1109/IEEECONF60004.2024.10942797",
+   "date": "2026-12-12"
+  },
+  {
+   "citation": "van Enter, Koivusalo and Miekisz, Sturmian ground states in classical lattice-gas models, J. Stat. Phys. 178 (2020)",
+   "usedFor": "credit for the distance characterisation of evenly spaced words",
+   "readWhat": "Sections 1-2",
+   "evidenceLocator": "https://doi.org/10.1007/s10955-019-02464-4",
+   "date": "2026-12-12"
+  }
+ ],
+ "limitationTriage": [
+  {
+   "limitation": "The five-code results rest on five published simulated error rates with no raw counts or rounding convention",
+   "closingQuestion": "Would raw counts or a rerun of the simulation change any decision?",
+   "triedOrSearched": "rounding box (Section 11) and sampling box under stated assumptions (Section 12); the simulation was not repeated",
+   "estimatedCost": "days (rerun the LDPC simulation)",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "needs the original decoder set-up; stated in Limitations"
+  },
+  {
+   "limitation": "The continuous-menu conclusions depend on fitted error curves and multi-length schedules on dense menus are bounded only numerically",
+   "closingQuestion": "Can the dense-menu bound be certified, or derived for measured curves?",
+   "triedOrSearched": "two fits, 50-digit residuals on a 0.25 grid, floating-point grid bounds (0.0016-0.024%)",
+   "estimatedCost": "one to several days",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "the conclusion is labelled numerical and fit dependent; stated in Section 13 and Limitations"
+  },
+  {
+   "limitation": "Model: independent losses, back-to-back transmissions, fresh updates, no feedback",
+   "closingQuestion": "What changes under burst losses (Gilbert-Elliott) or with feedback?",
+   "triedOrSearched": "not attempted; burst losses would change the products in all proofs",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "outside the model; stated in Limitations"
+  },
+  {
+   "limitation": "The exponential ceiling is informative only when the shortest multiplier is well below one; alpha must be calibrated per application",
+   "closingQuestion": "Is a sharper bound available near moment instability?",
+   "triedOrSearched": "Theorem 8 is sharp in B; Section 9 states where it is loose at the five-code ties",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "sharp as stated; a finer parametrisation is a new question"
+  },
+  {
+   "limitation": "Corollary 11 received less independent checking than the main results",
+   "closingQuestion": "Can the two-source corollary be checked as thoroughly as Theorem 1?",
+   "triedOrSearched": "expanded proof in Appendix A; no separate code",
+   "estimatedCost": "about one day",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "flagged on every public surface; not load-bearing for the main results"
+  },
+  {
+   "limitation": "Calculator certificates are for the exact Z entered; larger menus get certified bounds, not always an optimum",
+   "closingQuestion": "Is the gap closable cheaply?",
+   "triedOrSearched": "Theorem 4 gives the bounds; the calculator reports the best schedule found and the gap",
+   "estimatedCost": "done",
+   "decision": "CLOSED",
+   "cheap": true
+  },
+  {
+   "limitation": "No part is formalised in a proof assistant, and no external peer review has taken place",
+   "closingQuestion": "Can the proofs be refereed or formalised?",
+   "triedOrSearched": "AI-assisted internal review with five readings and an adversarial audit; separately written exact and interval code",
+   "estimatedCost": "weeks",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "beyond the scope of this release; stated on every public surface"
+  }
+ ],
+ "extensionScout": {
+  "by": "review lead, with the internal AI-assisted review",
+  "date": "2026-12-12",
+  "proposals": [
+   "a closed-form screening rule usable by engineers",
+   "the continuous-menu limit",
+   "apply the mean-age ceiling to the published example"
+  ],
+  "actions": [
+   "Section 14 (\"Using the results\") and code/decide.py give the screening rule",
+   "Section 13 adds Proposition 10 and the fitted-curve analysis, labelled numerical and fit dependent",
+   "Section 10 applies the ceiling: no schedule can beat 350 by more than 0.0991%"
+  ]
+ }
+}

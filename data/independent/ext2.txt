@@ -1,0 +1,8 @@
+poly3 alpha=0.0000 lengths=101 V=21290  best const=550.422346  L_eta=550.413799  max possible gain <= 0.0016%  grid-cycle lengths=[348, 349]
+poly3 alpha=0.0031 lengths=21 V=6614  best const=6.156177  L_eta=6.155201  max possible gain <= 0.0159%  grid-cycle lengths=[360]
+poly3 alpha=0.0086 lengths=21 V=41679  best const=296.874628  L_eta=296.848824  max possible gain <= 0.0087%  grid-cycle lengths=[385]
+poly3 alpha=0.0122 lengths=21 V=119300  best const=6602.586336  L_eta=6601.017202  max possible gain <= 0.0238%  grid-cycle lengths=[410]
+Qfit alpha=0.0000 lengths=101 V=21285  best const=552.392643  L_eta=552.380000  max possible gain <= 0.0023%  grid-cycle lengths=[345]
+Qfit alpha=0.0031 lengths=21 V=6289  best const=6.266860  L_eta=6.266628  max possible gain <= 0.0037%  grid-cycle lengths=[360]
+Qfit alpha=0.0086 lengths=21 V=39234  best const=317.778470  L_eta=317.746380  max possible gain <= 0.0101%  grid-cycle lengths=[395]
+Qfit alpha=0.0122 lengths=21 V=103639  best const=6554.825698  L_eta=6553.376812  max possible gain <= 0.0221%  grid-cycle lengths=[415]

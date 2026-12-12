@@ -1,0 +1,6 @@
+ordinary     V=8517 iters=2  L_eta=551.300000  word=[350] cost=551.344086  upper L/(1-eta/a)=551.384828  best const=551.344086
+alpha=.005   V=1238 iters=2  L_eta=21.082168  word=[375] cost=21.093710  upper L/(1-eta/a)=21.133987  best const=21.093710
+350/375 tie  V=6689 iters=5  L_eta=6.286610  word=[350, 375] cost=6.286944  upper L/(1-eta/a)=6.288412  best const=6.295197
+375/400 tie  V=44120 iters=7  L_eta=314.396641  word=[375, 400] cost=314.441875  upper L/(1-eta/a)=314.498086  best const=317.576160
+Z=1.358      V=138354 iters=6  L_eta=7559.386439  word=[425, 400] cost=7561.454000  upper L/(1-eta/a)=7566.603842  best const=7702.755484
+400/425 tie  V=134624 iters=10  L_eta=7351.828060  word=[425, 400, 425, 400, 425, 400, 400] cost=7352.782892  upper L/(1-eta/a)=7358.915562  best const=7510.857195

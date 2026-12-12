@@ -1,0 +1,1469 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,graphicx,xcolor,fancyhdr,tabularx,array}
+\definecolor{deep}{HTML}{183647}
+\definecolor{sea}{HTML}{00685E}
+\definecolor{boxbg}{HTML}{EEF5F4}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea,
+ pdftitle={Status updates without acknowledgements: when mixing packet lengths pays, and by how much},
+ pdfauthor={Anonymous}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{sea}STATUS UPDATES WITHOUT ACKNOWLEDGEMENTS}
+\fancyhead[R]{\footnotesize\sffamily 12 DECEMBER 2026}
+\fancyfoot[R]{\sffamily\thepage}
+\fancyfoot[L]{\footnotesize\sffamily\color{deep}APPLIED PROBABILITY\quad /\quad RESEARCH REPORT}
+\renewcommand{\headrulewidth}{.25pt}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\linespread{1.08}\raggedbottom\emergencystretch=2em
+\newcommand{\secx}[1]{\section{\textcolor{deep}{\sffamily #1}}}
+\newcommand{\subx}[1]{\subsection{\textcolor{deep}{\sffamily #1}}}
+\newcommand{\block}[1]{\par\smallskip\textbf{\textcolor{sea}{#1}}\quad}
+\newcommand{\E}{\mathbb E}\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newtheorem{thm}{Theorem}
+\newtheorem{lemma}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[thm]{Remark}
+\newcommand{\plainbox}[1]{\par\noindent\colorbox{boxbg}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\par}
+\begin{document}
+\thispagestyle{empty}
+{\sffamily\small\color{sea} APPLIED PROBABILITY \hfill 12 DECEMBER 2026}\par
+\vspace{2mm}\hrule\vspace{6mm}
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{deep} Status updates without acknowledgements:\\ when mixing packet lengths pays, and by how much\par}
+\vspace{3mm}
+{\large\color{sea} An exact decision rule, sharp limits on the possible saving, and a complete analysis of a published five-code example\par}
+\vspace{2mm}
+{\sffamily Anonymous\quad{\small Version 0.1.0-candidate\quad DOI~\href{https://doi.org/10.5281/zenodo.25136092}{10.5281/zenodo.25136092}}}\par
+\vspace{4mm}
+
+\begin{abstract}\noindent
+A sensor sends fresh status updates over a lossy link and never learns which
+ones arrive. Each update can be sent with one of a fixed menu of packet or code
+lengths: longer codes fail less often but take longer. Wegener and Jorswieck
+(arXiv 2608.02231) showed that repeating one length is not always optimal for
+the age of information, gave sufficient conditions for it, and asked whether
+their conditions for the shorter of two lengths are also necessary. We give a
+single residual $R$ that decides, in both directions, whether repeating a given
+length is optimal against any one alternative, and we show that when it is not,
+an evenly spaced (Sturmian) word attains the optimum over all open-loop
+schedules, including randomised ones. For ordinary average age we prove that no
+schedule can beat the best single length by more than $4.2153\%$, and by at
+most $0.0369\%$ when the shortest length fails at most $10\%$ of the time; both
+bounds are sharp. For an exponential age penalty the saving is controlled by
+the multiplier $\epsilon e^{\alpha n}$ of the shortest length, and we give the
+sharp bound. On the five published LDPC code lengths we prove that mixing pays
+in exactly three narrow intervals of the exponential parameter, with largest
+saving $2.108\%$. A new continuous-menu analysis indicates that this saving
+compensates for the coarse 25-bit spacing of the menu: on smooth error curves
+fitted to the same five points, no two-length mix beats the best single length.
+All five-code results are model computations on published estimates.
+\end{abstract}
+
+\plainbox{\small\textbf{Status of this report.} Research report prepared with AI assistance.
+The proofs and code were checked internally (independent re-derivation,
+exact-arithmetic and interval code written separately from the main scripts,
+randomised and adversarial searches for counterexamples, and line-by-line
+adversarial reading of each headline proof). It has not been peer reviewed.
+No result is formalised in a proof assistant. Section~\ref{sec:claims} lists
+each claim with the evidence behind it.}
+
+\vspace{2mm}
+\plainbox{\small\textbf{In plain English.}
+\emph{The problem.} A transmitter keeps a remote receiver up to date. It sends a
+new reading as soon as the previous transmission ends, but it never hears
+whether a reading got through. It may choose a short packet (quick but
+unreliable) or a long one (slow but reliable) each time.
+\emph{The question.} Is it best to pick one length and stick to it, or can
+alternating lengths keep the receiver's information fresher?
+\emph{The answer.} Usually one length is best, and we give a one-line test to
+confirm it. When alternation helps, the right pattern spreads the less common
+length as evenly as possible. For the usual measure of freshness (average age)
+alternation can never save more than about $4\%$, and far less when the
+short packets are reasonably reliable. If very stale information is penalised
+much more heavily (an exponential penalty), the saving can be large, and we
+state exactly how large. On a published example with five real code lengths the
+saving never exceeds about $2\%$; our analysis suggests a finer choice of code
+lengths would do better than alternating.
+\emph{Not claimed.} Nothing here applies when the transmitter receives
+acknowledgements, when losses come in bursts, or when updates queue or wait.
+The example uses published simulated error rates, not new measurements.}
+
+\newpage
+\tableofcontents
+\newpage
+
+%=====================================================================
+\secx{Introduction}\label{sec:intro}
+
+\block{Age of information.}
+The \emph{age of information} at a receiver is the time elapsed since the most
+recent update it has successfully received was generated
+\cite{kaul2012,survey}. It grows at unit rate and drops whenever a fresh update
+is delivered (Figure~\ref{fig:saw}). Averaged over time it measures how stale the
+receiver's picture of a remote process is. Control and remote-estimation
+applications sometimes penalise staleness more than linearly; an exponential
+penalty $e^{\alpha\cdot\mathrm{age}}$ is a common choice because estimation
+error of an unstable process grows exponentially with age \cite{survey,sun2017}.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{figures/fig1_sawtooth.pdf}
+\caption{Age at the receiver when every transmission uses a 350-unit packet and
+each packet is independently lost with probability $0.3$ (an illustrative
+value). Each delivered update resets the age to the packet length, because the
+update was generated when its transmission began. A lost update leaves the age
+growing.}\label{fig:saw}
+\end{figure}
+
+\block{The engineering decision.}
+A transmitter has a fixed menu of code lengths $n_1,\ldots,n_K$ (for example a
+set of modulation and coding schemes), each with a block error probability
+$\epsilon_i$. It generates a fresh update at the start of every transmission
+and transmits back to back. Long codes are reliable but slow; short codes are
+fast but often lost. Which length, or which pattern of lengths, minimises the
+long-run average age, or the average exponential penalty?
+
+\block{Why the absence of acknowledgements changes the problem.}
+With delivery feedback, the transmitter would react to losses: the problem is a
+Markov decision process in which the action depends on the current age
+\cite{ceran2019}. Without feedback, the transmitter learns nothing while it
+operates, so every policy is an \emph{open-loop} schedule: a fixed sequence of
+lengths, possibly chosen by an independent coin. Conditional on that sequence,
+the \emph{expected} age just before each transmission evolves
+deterministically by an affine map (Section~\ref{sec:model}). Choosing a
+schedule therefore becomes a deterministic optimisation over infinite words
+whose cost is a ratio of accumulated penalty to elapsed time. This is the
+problem posed by Wegener and Jorswieck \cite{wj}. Earlier no-feedback analyses
+mostly fix one blocklength and optimise it, often as a continuous variable
+\cite{yates2017erasure,arafa2020}; \cite{wj} showed that with a discrete menu a
+constant length can be strictly suboptimal.
+
+\block{What \cite{wj} established and asked.}
+They derived closed forms for periodic schedules, sufficient conditions under
+which repeating one length is optimal, and conditions (via randomised policies)
+under which a non-constant schedule is better. Their numerical maps suggested
+that their sufficient conditions for repeating the \emph{shorter} of two
+lengths might also be necessary. Their five-code LDPC example left the
+exponential case unresolved: for varying $\alpha$ no length could be certified
+optimal by their method.
+
+\block{What is new here.}
+\begin{enumerate}\itemsep1pt
+\item \emph{An exact two-length test} (Theorem~\ref{main}): repeating a stable
+length is optimal against an alternative exactly when a residual $R\ge0$.
+When $R<0$ the optimum is a one-dimensional convex problem, and an evenly
+spaced word attains it over all open-loop schedules. This settles the
+necessity question of \cite{wj}: their tests are necessary up to boundary
+cases, which we identify (Section~\ref{sec:wj}).
+\item \emph{Sharp ceilings on what mixing can save} for any finite menu
+(Theorems~\ref{limit} and~\ref{explimit}, Corollary~\ref{absolute}).
+\item \emph{A complete solution of the five-code example} for every $\alpha$
+(Theorem~\ref{five}), with exact certificates and a sensitivity analysis for
+rounding and sampling error.
+\item \emph{A continuous-menu analysis} (Section~\ref{sec:continuous}): a local
+test for whether dithering between nearby lengths can help, and evidence that
+the gains in the five-code example come from the menu's coarse spacing.
+\item Existence of optimal periodic schedules for algebraic inputs, a
+computable approximation with an explicit error bound for any finite menu, and
+an extension to two sources sharing a link.
+\end{enumerate}
+
+\block{What is not new.}
+Evenly spaced (balanced, Sturmian, ``bracket'') sequences are classical optimal
+splitting and routing sequences for convex costs \cite{hajek1985,agh2000,agh2003};
+their use for two sources with packet drops is in \cite{lua}. Our contribution
+in that direction is the identity that exposes the convex structure in this
+problem (Section~\ref{sec:even}). The arithmetic result imports a transcendence
+theorem \cite{lv}, and the approximation rate imports a theorem of ergodic
+optimisation \cite{bq}. Sturmian and aperiodic optimisers are familiar in
+ergodic optimisation \cite{bs1994,bousch2000} and lattice-gas models \cite{ve}.
+We make no priority claim; we did not locate earlier statements of the sharp
+ceilings or of the exact two-length test in a targeted search of the
+literature on 12 December 2026.
+
+\block{How to read this report.}
+Section~\ref{sec:claims} lists the claims and their evidence.
+Section~\ref{sec:model} sets up the model and notation. Sections~\ref{sec:two}
+to~\ref{sec:menu} contain the decision rule and its proofs.
+Sections~\ref{sec:ceiling} and~\ref{sec:expceiling} contain the ceilings. Readers
+interested mainly in applications can go from Section~\ref{sec:two} to
+Sections~\ref{sec:five}--\ref{sec:use}. Section~\ref{sec:limits} states the
+limitations.
+
+%=====================================================================
+\secx{Claims and evidence}\label{sec:claims}
+{\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Claim & Status and evidence\\\midrule
+Two-length test $R\ge0$; even spacing optimal; value $\min_r J(r)$ (Thm~\ref{main}) &
+Proved. Independent code: exact identities, about 300 random menus against all words up to period 12, adversarial review of each step.\\
+Necessity question of \cite{wj} (Sec.~\ref{sec:wj}) & Proved, with two exact boundary examples.\\
+Optimal finite period for algebraic data; aperiodic optima for some real data (Thm~\ref{arith}, Lemma~\ref{cone}) & Proved, using Theorem 8 of \cite{lv}, whose hypotheses we check against the source.\\
+Finite-graph bounds and approximation for any finite menu (Thms~\ref{grid},~\ref{capopt}) & Proved; the rate uses \cite{bq}.\\
+Ordinary-age ceiling $G(e)$, supremum $4.2153\%$ (Thm~\ref{limit}, Cor.~\ref{absolute}) & Proved and sharp. 10,143 exact potential checks; adversarial searches never exceed the bound and reach it at the extremal menus.\\
+Exponential-age ceiling $\Gamma(B)$ (Thm~\ref{explimit}) & Proved and sharp. 5,460 exact surrogate checks; adversarial searches.\\
+Five-code phase diagram, intervals and peak savings (Thm~\ref{five}) & Proved by exact polynomial sign certificates; independently recomputed at 50 digits, by brute force over five-letter words, and by grid lower bounds.\\
+Rounding and sampling sensitivity (Secs.~\ref{sec:round},~\ref{sec:sampling}) & Exact sign checks; conditional on stated sampling assumptions.\\
+Local dithering test (Prop.~\ref{local}) & Proved.\\
+No profitable two-length mix on smooth error curves through the five points (Sec.~\ref{sec:continuous}) & Numerical (50-digit), depends on the fitted curves; multi-length schedules bounded only to within $0.024\%$ by floating-point grid bounds.\\
+Two sources sharing a link (Cor.~\ref{twosource}) & Proof given; it received less independent checking than the results above.\\
+\bottomrule
+\end{tabularx}}
+
+%=====================================================================
+\secx{Model, notation and the affine reduction}\label{sec:model}
+Let $A(t)$ be the age at the receiver. A fresh update is generated at the start
+of each transmission, and transmissions run back to back. Choice $i$ (a
+\emph{mode}) occupies $n_i>0$ time units and fails independently with
+probability $\epsilon_i\in[0,1]$, given the sequence of choices. A success
+sets the age to $n_i$; otherwise the age keeps growing at unit rate. We do not
+require longer codes to be more reliable. The transmitter knows the menu and
+its own past choices; any randomisation is independent of the delivery
+outcomes. We minimise
+\[
+ \limsup_{T\to\infty}\frac1T\E\int_0^T f(A(t))\,\dd t,
+ \qquad f(u)=u\quad\text{(ordinary age) or}\quad f(u)=e^{\alpha u},\ \alpha>0.
+\]
+This is problem P1 or P2 of \cite[§II]{wj}, extended to randomised open-loop
+policies and to unordered error rates. The initial age is fixed and finite, or
+independent of the schedule with a finite moment for the chosen penalty.
+
+\begin{table}[h]\centering\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+Symbol & Meaning\\\midrule
+$n_i,\ \epsilon_i$ & duration and failure probability of mode $i$\\
+block & one transmission\\
+word, schedule & the sequence $u_0,u_1,\ldots$ of modes used\\
+$x$ & expected age (or $\E e^{\alpha A}-1$) just before a block\\
+$F_i(x)=a_i+b_ix$ & expected state after a block of mode $i$\\
+$C_i(x)=d_i+a_ix$ & expected penalty accumulated during that block (times $\alpha$ in the exponential case)\\
+stable mode & $b_i<1$; repeating it gives a finite cost\\
+$z_i=a_i/(1-b_i)$,\ $J_i=(d_i+a_iz_i)/n_i$ & steady state and long-run cost of repeating mode $i$\\
+$J^*$,\ $J_{\rm fix}$ & optimal cost over all schedules; best constant cost\\
+anchor (mode 0) & the stable mode whose repetition is being tested\\
+$z,\ J_0$ & steady state and cost of repeating the anchor\\
+$g,\ R$ & slope and residual of the alternative against the anchor, eqs.~\eqref{pars}--\eqref{R}\\
+$r$,\ $p$ & zeros per one in a word; share of ones, $p=1/(1+r)$\\
+$e$ & cap on the failure probability of a shortest mode (Sec.~\ref{sec:ceiling})\\
+$B$ & cap on the multiplier $b_i=\epsilon_ie^{\alpha n_i}$ of a shortest mode (Sec.~\ref{sec:expceiling})\\
+$Z$ & $e^{25\alpha}$, used for the five-code menu\\\bottomrule
+\end{tabularx}
+\caption{Notation.}\label{tab:notation}
+\end{table}
+
+\block{The affine reduction.}
+Condition on the chosen sequence. Immediately before a block write $x=\E A$ or
+$x=\E(e^{\alpha A}-1)$. At completion the new age equals $n_i$ plus the old age
+times the failure indicator, and integrating the penalty over the block gives
+\begin{equation}
+ F_i(x)=a_i+b_i x,\qquad C_i(x)=d_i+a_i x, \label{aff}
+\end{equation}
+with the coefficients below. The exponential cost has been multiplied by
+$\alpha$; divide costs by $\alpha$ to return to P2.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}\toprule
+Penalty & $a_i$ & $b_i$ & $d_i$\\\midrule
+Ordinary age & $n_i$ & $\epsilon_i$ & $n_i^2/2$\\
+Exponential & $e^{\alpha n_i}-1$ & $\epsilon_i e^{\alpha n_i}$ & $e^{\alpha n_i}-1$\\\bottomrule
+\end{tabular}
+\end{center}
+For example, a block of length $n$ starting at age $A$ accrues
+$\int_0^n(A+s)\,\dd s=nA+n^2/2$ of ordinary age. The coefficient of $x$ in
+$C_i$ equals the intercept of $F_i$. This coincidence is what turns the
+interaction between two transmissions into a square in Section~\ref{sec:even}.
+If no mode is stable, $x$ grows by at least $\min_i a_i>0$ per block and every
+schedule has infinite cost.
+
+%=====================================================================
+\secx{The decision rule for two lengths}\label{sec:two}
+Label a stable mode 0 (the anchor) and the other mode 1, regardless of length.
+Define
+\begin{align}
+ b&=b_0,\quad c=b_1,\quad z=\frac{a_0}{1-b},\quad
+ J_0=\frac{d_0+a_0 z}{n_0},\qquad g=a_1-(1-c)z,\label{pars}\\
+ R&=d_1+2a_1 z-(1-c)z^2-J_0n_1.\label{R}
+\end{align}
+\block{What $R$ and $g$ mean.}
+$z$ is the steady state of repeating the anchor. $g$ is how far a single block
+of mode 1 moves that steady state: $F_1(z)-z=g$. $R$ is the change in total
+long-run cost caused by \emph{one isolated use} of mode 1 in an otherwise
+constant schedule of mode 0, measured against the anchor's cost rate: it is
+the limit as $l\to\infty$ of the excess per period of the word $0^l1$
+(Section~\ref{sec:attain}). For two stable modes,
+\begin{equation}
+ R=n_1(J_1-J_0)-(1-c)(z_1-z_0)^2,\label{two}
+\end{equation}
+so $R$ compares the two constant costs and subtracts a term for how far apart
+their steady states are. If the two lengths give the same constant cost but
+different steady states, mixing them is strictly better.
+
+Let $\psi_b(t)$ join the points $(h,b^h)$ by straight lines for integers $h\ge0$,
+with $0^0=1$. For $r\ge0$ put
+\begin{equation}
+ S(r)=\sum_{k\ge1}c^{k-1}\psi_b(kr),\qquad
+ J(r)=J_0+\frac{R+g^2 S(r)}{n_1+n_0r},\label{J}
+\end{equation}
+and $J(\infty)=J_0$. Here $r$ counts uses of mode 0 per use of mode 1.
+
+\begin{thm}[Two-length decision rule]\label{main}
+Repeating mode 0 is optimal over all open-loop schedules exactly when $R\ge0$.
+The same test with the labels exchanged applies to a stable mode 1. The optimal
+cost is $\min_{0\le r\le\infty}J(r)$. For a minimising $r$, set $p=1/(1+r)$ and at
+transmission $t=0,1,\ldots$ use
+\begin{equation}
+ u_t=\fl{(t+1)p+\theta}-\fl{tp+\theta},\qquad 0\le\theta<1. \label{word}
+\end{equation}
+Randomisation cannot lower the value. At any prescribed limiting share $p$
+(in block count, holding almost surely) the word \eqref{word} attains the least
+cost at that share.
+\end{thm}
+
+The word \eqref{word} spreads the ones as evenly as possible. In $p$ the excess
+cost per block is the convex function $pR+g^2pS((1-p)/p)$ (a perspective of a
+convex function), and the time per block is $(1-p)n_0+pn_1$. A frequency search
+must therefore account for unequal durations.
+
+\block{Worked example.}
+Take lengths 2 and 3 with failure probabilities $1/2$ and $0.15$ (ordinary
+age). Repeating 2 costs $5$, repeating 3 costs $5.0294$. With 2 as anchor,
+$R<0$, so mixing helps; the optimum uses three 2s per 3, the period
+$2,2,2,3$, with cost $4.99115$, $0.177\%$ below the best constant. The
+calculator \texttt{code/decide.py} reproduces this exactly.
+
+\subx{Relation to the conjecture of Wegener and Jorswieck}\label{sec:wj}
+For a shorter stable mode 0 and a longer stable mode 1, multiply the
+right-minus-left difference in the applicable tests of \cite[Theorems 3 and 5]{wj}
+by $n_1-n_0$ and, for the exponential test, by $\alpha$. On the branch using
+the appropriate extremum the result is $R+(J_0-\min(J_0,J_1))(n_1-n_0)$.
+Indeed the affine comparison has slope $g$ and its minimum over the two fixed
+points is at $z_0$, since $g=(1-c)(z_1-z_0)$. (The exponential state in
+\cite{wj} is $1+x$.) If $J_1<J_0$, \eqref{two} makes this difference negative.
+So, wherever one of their strict tests applies, it agrees with $R>0$; their
+conditions are therefore necessary, except on two boundary sets that strict
+tests cannot reach:
+\begin{itemize}\itemsep1pt
+\item $R=0$: for lengths $2,3$ and failures $1/2,5/32$ (ordinary age) one has
+$R=0$, the shorter constant is optimal, and the strict tests fail.
+\item coincident fixed points: at failures $1/2,1/4$ both fixed points equal
+the crossing value 4, so neither strict regime applies although $R=3/2>0$ and
+the shorter constant is optimal.
+\end{itemize}
+Equal exponential multipliers favour the shorter mode directly. The residual
+test also covers unstable alternatives and either stable constant.
+
+%=====================================================================
+\secx{Why even spacing is optimal}\label{sec:even}
+This section proves the lower bound in Theorem~\ref{main}. The idea: add a
+potential that cancels all first-order effects, so the excess cost becomes a
+sum of nonnegative interactions between pairs of uses of mode 1, each a convex
+function of the number of zeros between them. Spreading the ones evenly then
+minimises each interaction, as in the classical results on balanced sequences
+\cite{hajek1985,agh2000}. The argument below is self-contained and covers
+schedules without a limiting frequency and randomised schedules.
+
+\block{Reduction to stationary words.}
+Take a deterministic sequence and extend it arbitrarily to negative indices.
+Along any subsequence of block counts take a further subsequence on which all
+finite word frequencies converge (diagonal extraction). The limiting law $\nu$
+on two-sided words is shift invariant, since only boundary terms change under
+a shift. Let $p=\nu(u_0=1)$ and define the nonnegative past sum
+\[
+ X_t=\sum_{h\ge1} a_{u_{t-h}}\prod_{s=t-h+1}^{t-1} b_{u_s},
+\]
+the state that the word would have reached from the infinite past. The cost
+per unit time along the subsequence has lower limit at least
+$\E_\nu C_{u_0}(X_0)/\E_\nu n_{u_0}$: truncate the past at $H$ terms, ignore
+the first $H$ blocks, pass to the word frequencies, then let $H$ grow. All
+costs are nonnegative, so these limits only lose cost. If the lower limit is
+infinite there is nothing to prove. If it is finite then $\E_\nu X_0<\infty$
+because every $a_i>0$, and products of multipliers along the past tend to zero
+$\nu$-almost surely, since each term of the convergent sum carries a
+coefficient at least $\min a_i$.
+
+\block{A cancellation.}
+Write $I_t=\mathbf 1_{\{u_t=1\}}$. A direct computation from
+\eqref{pars}--\eqref{R} gives, for every $x$,
+\begin{equation}
+ C_{u_t}(x)-J_0 n_{u_t}+z(F_{u_t}(x)-x)
+   = I_t\{R+g(x-z)\}. \label{pot}
+\end{equation}
+For $u_t=0$ the left side vanishes because $z$ is the anchor's fixed point; for
+$u_t=1$ it is affine in $x$ with value $R$ at $x=z$ and slope $a_1-(1-c)z=g$.
+Also $X_{t+1}-z=b_{u_t}(X_t-z)+g I_t$, and expanding gives
+$X_t-z=g\sum_{h\ge1}I_{t-h}\prod_{s=t-h+1}^{t-1}b_{u_s}$.
+Under $\nu$ the stationary mean of the potential change $z(F_{u_0}(X_0)-X_0)$
+is zero because $\E_\nu X_0<\infty$. Hence the mean excess per block is
+\[
+ pR+g^2\,\E_\nu\Big[I_0\sum_{h\ge1}I_{-h}\prod_{s=-h+1}^{-1}b_{u_s}\Big],
+\]
+a sum of nonnegative pair contributions, even when $g<0$.
+
+\block{Counting return gaps.}
+Given a one at the origin, let $N_k$ count the zeros between it and the
+$k$th preceding one. Such returns exist almost surely since the translates of
+the event ``first one'' are disjoint. The product between the two ones is
+$c^{k-1}b^{N_k}$. Moreover
+\[
+ p\,\E[N_k\mid I_0=1]\le k(1-p).
+\]
+To see this, let each one count all intervening zeros back to its $k$th
+predecessor. Each zero is counted by at most the next $k$ ones, and by
+translation invariance the expected number of counts sent and received per
+site agree. (Strict inequality can occur when the law has an all-zero
+component.) As $\psi_b$ is convex and nonincreasing and agrees with $b^h$ at
+integers, Jensen's inequality gives
+$\E[b^{N_k}\mid I_0=1]\ge\psi_b(\E N_k)\ge\psi_b(kr)$ when $p>0$.
+Summing over $k$ gives the lower bound $J(r)$ of \eqref{J}. For $p=0$ the law
+is all zeros. If $g=0$ both actions fix $z$, hence $c<1$, and the formula
+stays finite.
+
+The argument applies to every subsequential limit. For deterministic lengths,
+ending during a block leaves the same lower bound by nonnegativity and
+bounded lengths. Fatou's lemma conditional on the seed gives the same lower
+bound for any randomised open-loop policy.
+
+\subx{Attainment and computation}\label{sec:attain}
+For $0<p\le1$ the successive positions of ones in \eqref{word}, extended to
+integer time, are $\ceil{(j-\theta)/p}-1$. Differences $k$ positions apart
+are $\fl{k/p}$ or $\ceil{k/p}$, with mean $k/p$ by telescoping. The
+corresponding counts of zeros therefore take the two integers bracketing $kr$
+in exactly the proportions that define $\psi_b(kr)$.
+
+For positive $b,c$, $S(r)$ is finite exactly when $cb^r<1$, by comparison with
+a geometric series. Under this condition every product over $h$ successive
+letters of \eqref{word} is at most a constant times $(b^{1-p}c^p)^h$, since
+the number of ones differs from $hp$ by less than one. When one multiplier
+vanishes and its letter occurs at positive frequency, bounded gaps give finite
+memory. When that frequency is zero the other letter alone must be stable.
+These facts give the correct boundary rules when $b=0$ or $c=0$, since
+$\psi_0(t)=(1-t)^+$ and $c=0$ leaves only the first term.
+
+Thus the past expansion converges uniformly for a finite-cost word of the form
+\eqref{word}, the initial transient contributes vanishing average cost, and the
+gap computation attains the bound term by term. The state stays bounded, so
+an unfinished block costs $O(1)$. At $p=0$ use mode 0 alone. The nonnegative
+series for $pS$ extends lower semicontinuously to $[0,1]$ with value zero at
+zero, and compactness gives a minimiser. If $R\ge0$ no frequency improves on
+zero. If $R<0$, one use of mode 1 after $l$ zeros has excess per period
+\[
+ R+g^2\frac{b^l}{1-c b^l}<0
+\]
+for sufficiently large $l$, proving necessity and completing
+Theorem~\ref{main}. The same display justifies the interpretation of $R$ in
+Section~\ref{sec:two}. Identity \eqref{two} follows by substituting
+$a_1=(1-c)z_1$ and $d_1=n_1J_1-a_1z_1$ into \eqref{R}.
+
+\block{Checking a constant in a larger menu.}
+Define $R_i,g_i$ against the same stable anchor and start at $x_0=z$. The
+anchor is optimal exactly when every finite word has
+$\sum_t[R_{u_t}+g_{u_t}(x_t-z)]\ge0$. Indeed a negative sum stays negative in
+periodic equilibrium after appending enough zeros, since each zero contributes
+nothing and returns the state towards $z$. Conversely, repeat any stable cycle
+many times from $z$, divide by elapsed time in \eqref{pot} and use
+Theorem~\ref{grid}. In particular, if all $g_i$ have the same weak sign then so
+does $x_t-z$, and the finitely many tests $R_i\ge0$ suffice; each is necessary
+by a one-letter word.
+
+%=====================================================================
+\secx{When a finite period suffices}\label{sec:period}
+For $0<b<1$, $c>0$, $g\ne0$, the series $S$ is strictly convex on its finite
+interior: each positive rational $l/m$ is a strict corner of the $m$th term and
+every open interval contains such a rational. Subtracting any multiple of the
+denominator preserves strict convexity, so two distinct finite minimisers are
+impossible. A tie with $r=\infty$ is also impossible because $S$ is strictly
+decreasing where finite. At $r=l/m>0$ with $P=b^l c^m<1$, put $h_k=\fl{kr}$,
+$h_k^+=h_k$ and $h_k^-=\ceil{kr}-1$. Summing in residue classes modulo $m$ gives
+\begin{align}
+ S(r)&=\frac{\sum_{k=1}^m c^{k-1}\psi_b(kr)}{1-P},\\
+ S'_{\pm}(r)&=(b-1)\sum_{k=1}^m c^{k-1}b^{h_k^\pm}
+ \left(\frac{k}{1-P}+\frac{mP}{(1-P)^2}\right).\label{slopes}
+\end{align}
+Shifting $k$ by $m$ adds $l$ to the exponent, and the extra slope factor is
+$k+jm$ on shift $jm$; local geometric bounds justify one-sided differentiation.
+At a candidate $r$, check
+\begin{equation}
+ B_-\le0\le B_+,\qquad
+ B_\pm=(n_1+n_0r)g^2 S'_\pm(r)-n_0(R+g^2S(r)).\label{test}
+\end{equation}
+This is the supporting-line test for the convex numerator after subtracting the
+candidate ratio times the denominator. A negative right sign means increase
+$r$; a positive left sign means decrease it. The calculator uses this test in a
+Stern--Brocot search with exact rationals.
+
+\begin{thm}\label{arith}
+If the eight real coefficients $(n_i,a_i,b_i,d_i)$ are algebraic and some mode
+is stable, an optimal periodic schedule exists. With exact algebraic comparisons
+the two endpoint tests followed by enumeration of reduced positive rationals and
+\eqref{test} terminate. No bound on the period is asserted.
+\end{thm}
+\begin{proof}
+If $g=0$ the excess ratio has a constant numerator, so an endpoint suffices. If
+$b=0$, $S=\sum c^{k-1}(1-kr)^+$ is piecewise linear with possible breakpoints
+$1/k$; if $c=0$ only $\psi_b(r)$ remains. A minimum inside a linear piece can
+be moved to a rational point or endpoint. In the remaining case an irrational
+minimiser $r$ is interior with $cb^r<1$ and is a point of differentiability.
+Writing $h_k=\fl{kr}$ and cancelling the terms in $kr$, the first-order
+condition reads
+\begin{equation}
+ \sum_{k\ge1}c^{k-1}b^{h_k}\big[(b-1)(n_1k+n_0 h_k)-n_0\big]
+     =n_0R/g^2.\label{hm}
+\end{equation}
+The right side is algebraic; Lemma~\ref{cone} shows that the left side is
+transcendental.
+\end{proof}
+
+\begin{lemma}\label{cone}
+For irrational $r>0$, algebraic $0<b<1$ and $c>0$ with $cb^r<1$, and positive
+algebraic $n_0,n_1$, the series on the left of \eqref{hm} is transcendental.
+\end{lemma}
+\begin{proof}
+Summing an arithmetico-geometric tail in $j$ shows the series equals
+\begin{equation}
+ -\frac{(1-b)^2}{bc}\sum_{k\ge1}\sum_{j>kr}
+           (n_1 k+n_0j)c^k b^j .\label{wedge}
+\end{equation}
+Indeed multiplying the inner sum without $c^k$ by $(1-b)^2/b$ gives
+$b^{h_k}[(1-b)(n_1k+n_0h_k)+n_0]$. The upper cone in \eqref{wedge} matters
+when $c\ge1$: separating a divergent geometric series there would invalidate
+the argument.
+
+Choose a late upper convergent $A/B$ of the continued fraction of $r$ and the
+preceding lower convergent $a/d$. Consecutive convergents satisfy $Ad-Ba=1$ and
+$0<A-Br<dr-a$. Then
+\[
+ 0<\omega=\frac{A-Br}{dr-a}<1,\quad
+ u=c^B b^A\in(0,1),\quad v=c^d b^a\in(0,1).
+\]
+Both bases are below one for late convergents since $\log c+r\log b<0$, and
+$\omega$ is irrational because it is an invertible fractional linear image of
+$r$. The part $j\ge k A/B$ is algebraic: writing $k=Bt+s$ with $1\le s\le B$ and
+$j=At+\ceil{sA/B}+w$ with $t,w\ge0$ gives a finite sum of polynomial-weighted
+geometric series with ratios $u$ and $b$. In the remaining region
+$kr<j<kA/B$ use
+\[
+ (k,j)=h(B,A)+\ell(d,a).
+\]
+The determinant is $-1$, so the change preserves integer points in both
+directions. Here $\ell=Ak-Bj>0$, $h=dj-ak>0$, and the lower boundary becomes
+$\ell<\omega h$. The remaining sum is
+\[
+ \sum_{h\ge1}\sum_{1\le\ell<\omega h}
+    [(n_1B+n_0A)h+(n_1d+n_0a)\ell]\,u^h v^\ell .
+\]
+Theorem 8 of Loxton and van der Poorten \cite[p.~40]{lv} states: for irrational
+$0<\omega<1$, a polynomial $P(x,y)\not\equiv0$ with algebraic coefficients, and
+algebraic $\alpha,\beta$ with $\alpha\beta\ne0$, $\alpha^{q_k}\beta^{p_k}\ne1$
+for the convergents $p_k/q_k$ of $\omega$ ($k\ge1$), and
+$\log|\alpha|+\omega\log|\beta|<0$, the series
+$\sum_{h_1\ge1}\sum_{1\le h_2<h_1\omega}P(h_1,h_2)\alpha^{h_1}\beta^{h_2}$ is
+transcendental. Here $P(h,\ell)=(n_1B+n_0A)h+(n_1d+n_0a)\ell$ is nonzero with
+algebraic coefficients, and $\alpha=u$, $\beta=v$ are algebraic and lie in
+$(0,1)$, so every product of nonnegative powers not both zero is below one and
+the remaining conditions hold. Adding the algebraic portion and multiplying by
+a nonzero algebraic number proves the claim.
+\end{proof}
+
+For ordinary age with rational lengths and losses the theorem applies directly.
+For integer lengths in the exponential case it applies, for example, when
+$e^\alpha$ and the losses are algebraic; a rational $\alpha$ does not supply
+that assumption. The rational sign test \eqref{test} remains available with
+rigorous enclosures independently of Theorem~\ref{arith}.
+
+%=====================================================================
+\secx{Any finite menu}\label{sec:menu}
+Assume $n_i,a_i>0$, $b_i,d_i\ge0$ and at least one stable mode. Let $U$ be the
+least stable constant cost, $a=\min a_i$, $r_i=\max(0,(Un_i-d_i)/a_i)$, and
+choose
+\begin{equation}
+ H>\max_i\{a,r_i,F_i(r_i)\}.\label{cap}
+\end{equation}
+An action with $F_i(x)\ge H$ at $x\le H$ has $x>r_i$, so $C_i(x)>Un_i$: such a
+step costs more than the best constant would over the same time. Capping
+states at $H$ therefore loses nothing, as the next result shows.
+
+\begin{thm}[Finite-graph bounds]\label{grid}
+Choose $0<\eta<a$ and take $H$ in \eqref{cap} on the grid of mesh $\eta$. On
+$\{0,\eta,\ldots,H\}$ draw an edge for each action with cost $C_i(x)$, time $n_i$
+and destination $\min(H,\eta\fl{F_i(x)/\eta})$. Let $L_\eta$ be the smallest ratio
+of total cost to total time around a cycle. Repeating the actions of a
+minimising simple cycle in the original system gives cost $J_w$ with
+\[
+ L_\eta\le J^*\le J_w\le L_\eta/(1-\eta/a).
+\]
+The period is at most $1+H/\eta$. In particular the infimum over stable periodic
+words equals the unrestricted infimum.
+\end{thm}
+\begin{proof}
+Starting the grid at zero and following any word underestimates all states and
+costs. Removing cycles leaves a bounded simple path, proving the lower bound
+even for lower limits; thus $L_\eta\le U$. Suppose a minimising cycle used an
+edge from $x$ to $H$ by clipping or exact contact. That edge alone has ratio
+greater than $U$. Removing it leaves a nonempty path from $H$ to $x\le H$ with
+ratio below $L_\eta$. Repeating the remaining word from $H$ keeps each
+subsequent state at most its counterpart on the first traversal, by
+monotonicity, contradicting the cycle lower bound. Thus each cycle step
+satisfies $y_{t+1}\ge a_{u_t}+b_{u_t} y_t-\eta$, and every $y_t>0$.
+Multiplying $b_{u_t} y_t/y_{t+1}<1$ over a period shows the product of
+multipliers is below one, so the original periodic orbit attracts every finite
+initial state. Write $\gamma=(1-\eta/a)^{-1}$. Since $(\gamma-1)a_i\ge\gamma\eta$,
+$F_{u_t}(\gamma y_t)\le\gamma y_{t+1}$; iteration bounds the original periodic
+state by $\gamma y_t$, and as $d_i\ge0$ its cost is at most $\gamma$ times the
+grid cost. Letting $\eta\downarrow0$ gives the last assertion.
+\end{proof}
+A candidate ratio $L$ is certified by a cycle attaining it and labels $h$ with
+$h(x)\le C_i(x)-Ln_i+h(y)$ on every edge $x\to y$; summing cancels the labels.
+The solver \texttt{grid.py} verifies both witnesses with integers.
+
+\begin{thm}[Existence and approximation]\label{capopt}
+A bounded deterministic trajectory attains the optimal long-run cost, with
+bounded cumulative excess at block endpoints. For each fixed menu the gap
+between the best cost with period at most $N$ and $J^*$ is $o(N^{-s})$ for every
+$s>0$.
+\end{thm}
+\begin{proof}
+Use the interval $[a,H]$ with $G_i(x)=\min(H,F_i(x))$. In the metric
+$|\log x-\log y|$ each $G_i$ contracts with factor at most $\kappa=1-a/H<1$,
+since the derivative before clipping is $b_i x/(a_i+b_i x)$ in log coordinates,
+and zero afterwards. For a trial ratio $J$ and $0<\beta<1$ let $v$ be the fixed
+point of
+\[
+ v(x)=\min_i\{C_i(x)-Jn_i+\beta v(G_i(x))\}.
+\]
+Supremum-norm contraction gives existence. Iteration from zero gives a
+nondecreasing function with log-Lipschitz constant at most
+$H\max_i a_i/(1-\kappa)$, by summing the contracted one-step bounds. Subtract
+$v(a)$, let $\beta\uparrow1$ along a uniformly convergent subsequence
+(compactness), and take a limit of $(1-\beta)v(a)$, which is bounded by the
+largest absolute one-step excess. This gives
+\[
+ h(x)+\rho=\min_i\{C_i(x)-Jn_i+h(G_i(x))\}.
+\]
+Summing these inequalities, with equality along a minimising selector,
+identifies $\rho$ as the least average excess per block. Increasing $J$ by
+$t>0$ changes $\rho$ by between $-t\max n_i$ and $-t\min n_i$, giving a unique
+zero $J_c\le U$. At this zero no minimising action hits the cap, since
+$h(H)\ge h(x)$ and \eqref{cap} gives strictly positive excess there. The
+selector is optimal for the original problem too: every original trajectory
+dominates a clipped one after its first step, and from above $H$ one can first
+repeat a stable mode attaining $U$, whose fixed point is $r_i<H$, at a finite
+entry cost. This proves $J_c=J^*$ and the bounded-excess claim.
+
+For the rate, read schedules backwards in time: a past is a point
+$\omega=(u_0,u_{-1},u_{-2},\ldots)$ of the one-sided full shift on the menu,
+with the metric $\kappa^{m(\omega,\omega')}$, where $m$ is the first index of
+disagreement. Periodic orbits and shift-invariant measures correspond to
+periodic and stationary schedules with the same means. The clipped past defines
+the state before $u_0$, $x(\omega)=\lim G_{u_{-1}}\circ\cdots\circ G_{u_{-k}}(a)$,
+and letters at distance $m$ move it by a factor at most $\kappa^m$ in log
+distance. Hence $f(\omega)=C_{u_0}(x(\omega))-J^*n_{u_0}$ is Lipschitz for this
+metric. Since $h$ is bounded and $h(x)\le C_i(x)-J^*n_i+h(G_i(x))$ for every
+$i$, the terms in $h$ telescope along any orbit, so every invariant measure gives
+$f$ a nonnegative mean, and the optimal trajectory gives mean zero; the least
+invariant mean of $f$ is therefore zero. Bressaud and Quas
+\cite[Theorem 2]{bq} give, for Lipschitz functions on a full shift with such a
+metric, periodic orbits of period at most $N$ whose means are within
+$o(N^{-s})$ of the least invariant mean, for every $s>0$. Any cycle touching $H$
+has mean excess at least $\delta/N$, because the Bellman residual there is
+uniformly positive by compactness and \eqref{cap}, so these approximants are
+eventually unclipped. Their multiplier products are below one as in
+Theorem~\ref{grid}. Dividing by the mean duration, at least $\min n_i$,
+finishes the proof.
+\end{proof}
+The asymptotic rate gives no numerical stopping rule; Theorem~\ref{grid}
+supplies one without assumptions on mixing of the state process.
+
+%=====================================================================
+\secx{A sharp ceiling on what mixing can save: ordinary age}\label{sec:ceiling}
+\cite{wj} observed that mixing lengths gave only small improvements in
+mean age. We prove a universal bound that needs only the failure probability
+of a shortest mode. Write $J_{\rm fix}$ for the best constant cost and
+$G^*=1-J^*/J_{\rm fix}$ for the largest fractional saving. Let $0<e<1$ be a cap
+on the failure probability, and put
+\[
+ L=2/3,\quad S=2/(3-e),\quad l=(1-e)S,\quad D=S-L.
+\]
+\begin{thm}\label{limit}
+For ordinary age, if a shortest mode has failure probability at most $e$, then
+\begin{equation}
+ G^*\le G(e):=\max_{k\ge1}\frac{D^2(1-e^k)}{L+kl}. \label{capgain}
+\end{equation}
+The bound is sharp, even with two modes. It also holds whenever
+$\min_i n_i/J_{\rm fix}\ge l$, whatever the errors. For $e\le(9-\sqrt{33})/8$
+the maximum is at $k=1$ and equals $e^2(1-e)/[3(3-e)(3-2e)]$.
+\end{thm}
+\begin{proof}
+Normalise time by $J_{\rm fix}$ so the best constant costs one. Every duration
+$n$ with success probability $u$ then satisfies $n/u+n/2\ge1$, which implies
+$n\ge l$ for the shortest mode under the error hypothesis. (For $u=0$ the fixed
+cost is infinite.) The maximum in \eqref{capgain} is attained since its positive
+terms tend to zero.
+
+By Theorem~\ref{grid} it suffices to study stable cycles. All their states are
+at least $L$, since each map preserves $[L,\infty)$ by $n/u\ge\max(n,1-n/2)\ge L$.
+Set $G=G(e)$ and $\lambda=1-G$, and consider total cost minus $\lambda$ times
+duration (the \emph{excess}). Replace any $n\ge L$ by a perfect transmission of
+length $L$, and for $n<L$ increase $u$ to $n/(1-n/2)$. Both replacements lower
+the next state from any given state: the first because $L\le n$ and $u=1$, the
+second because $u$ increases. Both do not increase the block excess at a given
+state: for $n\ge L$ the excess $n(x+n/2-\lambda)$ increases with $n$ at $x\ge L$;
+for $n<L$ the block cost does not depend on $u$. Because block costs increase
+with the state, following the original word and the modified word from the
+same start, the modified states stay below the original ones and the modified
+excess is no larger at every step. Taking periodic limits proves that the
+replacements cannot increase total excess. The modified cycle stays stable; all
+its fixed points $1-n/2$ lie in $[L,S]$, and so do its periodic states.
+
+\block{A potential indexed by the remaining short blocks.}
+On $[L,S]$ define
+\[
+ h(x)=Sx+\min_{k\ge0}\{D e^k(S-x)+klG\},
+\]
+where $e^k$ is the $k$th power of the failure cap. The minimum is attained.
+The function is concave and increasing since its lines have slopes in $[L,S]$.
+By \eqref{capgain}, $h(L)=SL+D^2-LG$. Taking the line $k=0$ at $x$ gives
+$L(x+L/2-\lambda)+h(L)-h(x)\ge0$ for a perfect reset.
+
+\block{Every intermediate duration.}
+Write $m=1-n/2$ and $x'=x+n(1-x/m)$ for the next state. We must prove
+\begin{equation}
+ n(x+n/2-\lambda)+h(x')-h(x)\ge0.\label{potentialbound}
+\end{equation}
+At $x'=x$ this equals $nG$. For $x'<x$, which happens exactly when $n>2(1-x)$, let $s$ be the chord slope of $h$ from $L$ to $x$. Concavity
+bounds the left side divided by $n$ below by
+\[
+ x-\lambda+n/2+s(1-x/(1-n/2)),
+\]
+which is concave in $n$ on $[2(1-x),L]$. The admissible durations form the
+subinterval $[\max(l,2(1-x)),L]$, and a concave function on a subinterval is at
+least its minimum over the endpoints of the larger interval. At the left
+endpoint the expression equals $G$, and at the right endpoint the chord is
+exact, giving the reset inequality.
+
+For $x'>x$ put $t=S-x>0$ and $d=(n-l)/2$, so $m=S-d$ and $t>d$. With $x$
+fixed define
+\[
+ Q(n)=\frac{S-x'}{t}=1-\frac{n(t-d)}{(S-d)t}.
+\]
+For $l\le n\le L$,
+\[
+ Q(l)=e,\quad Q'(l)=-1/S+lx/(2tS^2)\ge-e/S,\quad
+ Q''(n)=\frac{x}{t(S-d)^2}+\frac{nx}{2t(S-d)^3}\ge2/S^2,
+\]
+using $x\ge L\ge2t$ (because $2D\le L$) and $S\le1$. The piecewise-linear
+interpolation $\phi$ of $j\mapsto e^j$ at the points $n=jl$ has slope $-e^j/S$
+on the $j$th interval, hence slope increases $e^j l/S^2\le l/S^2$ between
+intervals. By induction on $j$, $Q'(jl)\ge-e/S+2(j-1)l/S^2\ge-e^j/S$ (the last
+step uses $e-e^j\le(j-1)(1-e)e$), so $Q'\ge\phi'$ on each interval, and since
+$Q(l)=\phi(l)$ integration gives $Q\ge\phi$. Write $n/l=j+\theta$ with
+$0\le\theta<1$. In the line of index $k$ at $x'$, substitute this lower bound for
+$Q$. After adding $nG$ to the term $De^k tQ+klG$, the result is at least the
+convex combination, with weights $1-\theta$ and $\theta$, of the corresponding
+terms at $x$ with indices $k+j$ and $k+j+1$. Thus $h(x')-h(x)\ge S(x'-x)-nG$,
+and the left side of \eqref{potentialbound} is at least
+$n(m-x)(S/m-1)\ge0$. Summing round the cycle proves the bound.
+
+\block{Sharpness.}
+Use durations $l,L$ and errors $e,0$. Both constants cost one. Follow each reset
+by $k$ short blocks; their last state is $S-De^k$. On each short step the saving
+against unit cost equals $S(x'-x)$, whereas the reset gives back
+$L(S-De^k-L)$. The fractional saving is exactly the $k$th term of
+\eqref{capgain}. Rational $e$ allows scaling to integer lengths, and
+approximating irrational $e$ from below gives the same supremum. Finally,
+successive increments of $1-e^k$ decrease, so the ratio peaks at the first $k$
+where the next increment per unit length falls below the current ratio; the
+condition for $k=1$ is $e(L+l)\le l$, which gives the small-error formula.
+\end{proof}
+
+\begin{table}[h]\centering
+\begin{tabular}{@{}rrr@{}}\toprule
+Failure cap $e$ of a shortest length & Extremal $k$ & Largest possible saving (\%)\\\midrule
+1\% &1&0.000370\\
+5\% &1&0.009254\\
+10\% &1&0.036946\\
+22\% &1&0.176821\\
+50\% &2&0.909091\\
+70\% &3&1.866261\\
+90\% &10&3.283974\\\bottomrule
+\end{tabular}
+\caption{The ordinary-age ceiling $G(e)$. The extremal $k$ is the first positive
+$k$ with $e^k[1+(L+kl)/S]\le1$.}\label{tab:G}
+\end{table}
+
+The bound compares against the \emph{best} constant; choosing a good single
+length may itself matter much more. Table~\ref{tab:G} gives the largest further
+reduction that any schedule can achieve over all menus meeting each cap.
+
+\begin{cor}\label{absolute}
+Over all finite menus the sharp supremum of the ordinary-age saving is
+$\exp(-T)/9=0.0421532299697\ldots$, where $\exp(T)=1+T+2/3$ and $T>0$.
+For exponential age the supremum is one, even with both modes stable and with
+any prescribed positive cap on the failure probabilities.
+\end{cor}
+\begin{proof}
+Every normalised menu satisfies the length constraint of Theorem~\ref{limit} as
+$e\uparrow1$. Put $y=kl$. Then $D\to1/3$, $\log(e)/l\to-1$, and the grid in $y$
+becomes dense. The ratios converge uniformly on compact $y$-intervals to
+$(1-e^{-y})/(9(L+y))$, and their tails are uniformly bounded by $1/(9(L+y))$.
+Differentiation gives the unique maximum at $y=T$. The two-mode examples attain
+the limit along rational $e\uparrow1$.
+
+For exponential age set $\alpha=1$. Fix an integer $s$ with $e^{-s}$ below the
+prescribed cap. For integers $M>s$ take multipliers $b_s=1-e^{-2M}$ and
+$b_M=1/2$, i.e.\ failure probabilities $b_ie^{-n_i}$, both below the cap. Both
+modes are stable and the shorter has the higher error. The constant costs have
+orders $e^{2M}$ and $e^{2M}/M$. Repeat $M^2$ short transmissions followed by one
+long transmission. The short run adds at most $(e^s-1)M^2$ to $x$; the long
+transmission halves the state and adds $e^M-1$. The periodic state is therefore
+$O(e^M)$ throughout, the integrated cycle cost is $O(M^2e^M+e^{2M})$, and the
+ratio to the better constant is $O(1/M)$.
+\end{proof}
+These limiting families establish sharpness only. In the exponential example
+the short transmission approaches moment instability; the next section shows
+how much that matters.
+
+%=====================================================================
+\secx{A sharp ceiling for exponential age}\label{sec:expceiling}
+For exponential age the failure probability alone gives little control. The
+relevant quantity is the multiplier $b_i=\epsilon_ie^{\alpha n_i}$, the factor by
+which one block multiplies the expected exponential moment.
+
+\begin{thm}\label{explimit}
+Suppose a shortest mode has $b_i\le B<1$. Over finite menus obeying this
+constraint the sharp supremum of $1-J^*/J_{\rm fix}$ is
+\[
+ \Gamma(B)=(1-\sqrt{1-B})^2
+ \max_{k\ge1}\frac{1-B^k}{(1-B)(k+1)}.
+\]
+For $0\le B\le1/2$ this equals $(1-\sqrt{1-B})^2/2$. Two modes suffice to
+approach the bound, and integer durations give the same supremum when $\alpha$
+may vary.
+\end{thm}
+\begin{proof}
+Measure duration in units that set $\alpha=1$ and write $\lambda$ for the best
+constant cost. Put $a(n)=e^n-1$ and $K(n)=a(n)/n$, strictly increasing. A stable
+mode of length $n$ has fixed point $a(n)/(1-b)$ and constant cost
+$K(n)(1+a(n)/(1-b))$. Let $d$ solve $K(d)e^d=\lambda$: the unique length at
+which a perfect transmission has constant cost $\lambda$. The shortest duration
+$s$ satisfies $s\le d$.
+
+\block{Reduce to a common constant cost.}
+By Theorem~\ref{grid} it suffices to bound stable periodic words. In their
+periodic states $x\ge a(d)$, since every map preserves this lower bound: for
+$n\le d$ the constant-cost constraint implies $1-b\le a(n)/m(n)$ where
+\[
+ m(n)=\lambda/K(n)-1\ge a(d),
+\]
+which also holds for unstable modes, and for $n>d$ the intercept itself exceeds
+$a(d)$. Replace every length above $d$ by a perfect block of length $d$. This
+lowers the next state and does not increase the block excess
+$a(n)(1+x)-\lambda(1-\Gamma(B))n$, whose derivative in $n$ at $n\ge d$ is
+positive because $e^d>K(d)$. For $n\le d$ set $u=1-b=a(n)/m(n)$, again lowering
+the next state without changing the block cost. As in Theorem~\ref{limit},
+running both words from the same start keeps the modified states lower and the
+modified excess no larger at every step; passing to periodic limits shows that
+total excess cannot increase. It remains to prove nonnegative excess for the
+reduced word, all of whose maps contract.
+
+All its modes have constant cost $\lambda$. Now $m$ decreases and $u$
+increases with duration, so $1-B\le u\le1$ throughout. With indices denoting
+positions in the word (extended periodically), $m_i=m(n_i)$, $u_i=1-b_i$,
+\[
+ x_{i+1}=u_i m_i+b_i x_i,\quad
+ m_i(1+m_i)=\lambda n_i/u_i,\quad
+ \lambda n_i-C_i(x_i)=m_i(x_{i+1}-x_i).
+\]
+
+\block{Separate the durations.}
+Sum over $i$ in one period and $j$ in the infinite past before $i$. With
+$W_{ij}=u_i u_j\prod_{j<h<i}b_h$ the total saving equals
+\[
+ \sum_i m_i(x_{i+1}-x_i)
+ =\tfrac12\sum_i\sum_{j<i} W_{ij}(m_i-m_j)^2.
+\]
+Indeed $\sum_{j<i}W_{ij}=u_i$ and $\sum_{i>j}W_{ij}=u_j$ by telescoping; translate
+each pair by whole periods so that $j$ lies in the reference period, and the
+cross term follows by expanding $x_i$ from its past. For $n_i\le n_j$ we have
+$m_i\ge m_j$. The derivative of $\sqrt{m(1+m)}$ exceeds one for every $m>0$,
+since $(1+2m)^2>4m(1+m)$. Hence
+\[
+ 0\le m_i-m_j\le\sqrt{m_i(1+m_i)}-\sqrt{m_j(1+m_j)}
+ =\sqrt\lambda\Big(\sqrt{n_i/u_i}-\sqrt{n_j/u_j}\Big)
+ \le\sqrt{\lambda n_i}\,\big(1/\sqrt{u_i}-1/\sqrt{u_j}\big),
+\]
+the last step replacing $\sqrt{n_j}$ by the smaller $\sqrt{n_i}$. Squaring,
+$(m_i-m_j)^2\le\lambda\min(n_i,n_j)(1/\sqrt{u_i}-1/\sqrt{u_j})^2$.
+
+Write $\min(n_i,n_j)=\int_0^\infty\mathbf1_{\{n_i,n_j\ge t\}}\,\dd t$ and
+interchange the nonnegative sums and the integral. At each $t$ delete the
+positions of length below $t$ throughout the periodic word. This can only
+increase the surviving products in $W_{ij}$ (deleted factors are at most one).
+With the factor $\lambda$ removed, the resulting sum including the half is
+exactly the saving for the retained word in the unit-duration recursion
+\[
+ y'=w+(1-w^2)y,\qquad C=w y,\qquad w=\sqrt{u}\in[q,1],
+ \qquad q=\sqrt{1-B},
+\]
+because every fixed point is $1/w$ with constant cost one, so the same square
+identity applies. An empty word contributes zero.
+
+\block{Only the endpoints are needed.}
+For a finite horizon the least future cost $V(y)$ is weakly increasing and
+concave. Induct from zero using the infimum of $wy+V(w+(1-w^2)y)$ over $w$:
+each term is increasing and concave in $y$, and the expression is concave in $w$
+for $y\ge0$, so the endpoints $w\in\{q,1\}$ suffice. This transfers to periodic
+means by repeating any word for many periods. From zero, the cost of any word
+differs from its cyclic cost by at most $1/[q(1-B)]$, since each map contracts by
+at most $B$ and periodic states are at most $1/q$. A reset $w=1$ separates runs
+of $k$ actions at $q$, and each run with its closing reset saves
+$(1/q-1)^2(1-B^k)$ by telescoping, over $k+1$ unit-duration steps. Thus the mean
+saving is at most $\Gamma(B)$, including zero for a constant. The retained count
+integrates to $\sum_i n_i$, proving the bound. For $B\le1/2$ the geometric
+increments decrease fast enough that the maximum is at $k=1$.
+
+\block{Sharpness.}
+Take $s\to\infty$ with $b_s=B$ and choose the perfect length $d$ of equal
+constant cost. For $B>0$, $S=a(s)/(1-B)$ and $L=a(d)$ satisfy
+$\lambda s=(1-B)S(1+S)$ and $\lambda d=L(1+L)$. As $L\le S$,
+$0\le d-s\le-\log(1-B)$, so $d/s\to1$ and $L/S\to q$. For a maximising $k$,
+repeating $k$ short transmissions and then one reset saves the fraction
+$(S-L)^2(1-B^k)/[\lambda(ks+d)]\to\Gamma(B)$. For each pair approximate $s,d$ by
+positive multiples of $1/N$ while keeping the multipliers fixed; continuity
+gives the same limit using integer lengths with $\alpha=1/N$. For $B=0$ the bound
+is zero.
+\end{proof}
+
+For $B=0.25$, $0.50$ and $0.90$ the ceilings are $0.8975\%$, $4.2893\%$ and
+$32.1577\%$. The maximiser is the first positive $k$ with
+$B^k[1+(1-B)(k+1)]\le1$. The extremal menus need $\alpha s\to\infty$, and the
+convergence to $\Gamma(B)$ is slow (our numerical families with $\alpha s=3$
+and $6$ reach about $67$--$77\%$ and $83$--$87\%$ of $\Gamma$). The bound is
+informative when $B$ is small; near moment instability it permits, but does not
+guarantee, large savings.
+For the five codes of Section~\ref{sec:five}, the 325 code has $B\approx0.60$,
+$3.6$ and $11.6$ at the three ties, so $\Gamma$ allows up to $7.3\%$ at the first
+tie (the actual peak is $0.13\%$) and gives no bound at the other two.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{figures/fig4_ceilings.pdf}
+\caption{The two sharp ceilings: the largest saving that any schedule can
+achieve over the best single length, as a function of the cap on the shortest
+length's failure probability (ordinary age, left) or multiplier (exponential
+age, right). The marked point applies the left bound to the five published
+codes.}\label{fig:ceil}
+\end{figure}
+
+%=====================================================================
+\secx{A complete calculation for five code lengths}\label{sec:five}
+\cite[§VII-B]{wj} simulated 200-bit payloads over a binary symmetric channel
+with crossover probability 0.05, using a 5G LDPC code (Sionna library, 20
+decoder iterations, 200,000 transmissions per length). We use their five
+published error estimates as inputs; durations count channel uses.
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Code length &325&350&375&400&425\\
+Failure probability &0.22&0.07&0.016&0.004&0.001\\\bottomrule
+\end{tabular}
+\end{center}
+
+\block{Ordinary age.}
+Repeating 350 is optimal, at $51275/93=551.3441\ldots$. Every other mode has
+$g,R\ge0$ against this anchor, so by the larger-menu test of
+Section~\ref{sec:attain} the constant is optimal over all schedules. The
+ceiling of Theorem~\ref{limit} already limits any possible improvement: with
+$s/J_{\rm fix}=325/551.344=0.5895$ the length version gives an effective cap
+$e=(2-3s/J_{\rm fix})/(2-s/J_{\rm fix})=0.1642$ and $G(e)=0.0991\%$.
+
+\block{Exponential age at $\alpha=0.005$.}
+Repeating 375 is optimal at $21.09371027\ldots$ (unscaled), again by the
+common-sign test. Both decisions confirm the choices reported in \cite{wj} and
+include 325, which is absent from their exponential-age table even though
+using it alone gives infinite cost there.
+
+\begin{thm}\label{five}
+For the printed rates, increasing $\alpha$ gives successive constant optima 350,
+375, 400 and 425, separated by the open intervals below. In each interval both
+adjacent constants are suboptimal and the optimal two-length schedule of the
+indicated pair (Theorem~\ref{main}) is optimal over all schedules using any of
+the five lengths. The last column is the \emph{maximum} percentage improvement
+over the best constant in that interval; each maximum is attained by strict
+alternation at the indicated tie of constant costs. From
+$\alpha=\log(1000)/425=0.01625354\ldots$ onwards every schedule has infinite
+exponential cost.
+\end{thm}
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Lengths & Entry $\alpha$ & Exit $\alpha$ & Tie $\alpha$ & Peak saving (\%)\\\midrule
+350, 375 &.0030119741&.0032169427&.0031063988&0.1310991\\
+375, 400 &.0084742366&.0088256398&.0086259057&0.9869398\\
+400, 425 &.0120415384&.0124568936&.0122113288&2.1079525\\\bottomrule
+\end{tabular}
+\end{center}
+At each endpoint the adjacent constant is optimal. The three intervals are
+narrow, about $6.6\%$, $4.1\%$ and $3.4\%$ of their tie values, so a mixed
+schedule is worth adopting only if $\alpha$ is known to that precision. The displayed figures are
+rounded; the scripts enclose each transition in $Z=e^{25\alpha}$ with exact
+rational brackets of width $10^{-20}$. Figure~\ref{fig:gain} shows the saving
+across each interval.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{figures/fig3_gain_vs_alpha.pdf}
+\caption{Saving of the optimal schedule over the best single length for the
+five published codes, near the three intervals where mixing pays (floating-point
+evaluation of the optimal two-length words; the certified endpoints and peaks
+are in Theorem~\ref{five}). Outside these intervals the saving is zero.}\label{fig:gain}
+\end{figure}
+
+\block{Aperiodicity on this same curve.}
+For each retained pair, $J$ is jointly continuous in the share and $\alpha$ on
+its closed switching interval, by a uniform geometric bound. There $g\ne0$,
+since equal fixed points would make the shorter constant strictly better with
+positive residual for the longer one. The unique optimal share therefore moves
+continuously between 0 and 1, so every irrational share occurs, and at such a
+parameter no periodic word attains the value. The strict deletions below
+exclude a period using any discarded code, and Theorem~\ref{arith} implies $Z$
+must then be transcendental.
+
+\subx{Certificates for the global comparisons}
+\block{Removing a mode.}
+Write $n_i=25i$ for $i=13,\ldots,17$, $a_i=d_i=Z^i-1$ and $b_i=\epsilon_iZ^i$. In
+a stable cyclic word the forward states $x_t$ and the reverse states
+$y_t=a_{u_t}+b_{u_t}y_{t+1}$ lie between the least and greatest stable fixed
+points (infinity for the upper bound if any mode is unstable); each map
+preserves that interval. Interpolate $(a,b,n)$ in one position from mode $i$ to
+mode $j$ while keeping the product of multipliers below one. The interpolated
+map's fixed point is a mediant of the endpoint fixed points, so the interval
+is preserved along the path. Let $K$ be the optimum of the retained menu. The
+negative derivative of total cost minus $K$ times duration equals
+\begin{equation}
+ (a_i-a_j)(1+x_t+y_{t+1})+(b_i-b_j)x_t y_{t+1}-K(n_i-n_j),
+\end{equation}
+as follows by substituting $a_{u_s}=y_s-b_{u_s}y_{s+1}$ in $\sum_s a_{u_s}\dot x_s$
+and shifting indices, which cancels all unchanged positions. Strict positivity
+excludes any optimal cycle using mode $i$. Repeat for all its occurrences and
+apply Theorem~\ref{grid}.
+
+To delete the shortest mode $i$ in favour of $i+1$, put
+$w=\min_{t\ge i}(a_t+b_t a_i)$. Every state reached after one block is at least
+$w$; along the interpolation the varied map evaluated at $a_i$ is a convex
+combination of the cases $t=i$ and $t=i+1$, both among the tested values.
+Also $K\ge a_i(1+w)/n_i$ since $a_t/n_t$ increases. The test checks positive
+partial derivatives and the value at $(w,w)$. To delete longer modes in a
+stable menu use $K\le J_j$ and the four corners. The exact sign checks in
+\texttt{phase.py} leave the pairs $14/15$, $15/16$, $16/17$ on successive
+$Z$ intervals with endpoints $1,1.10,1.26,1.40$, then mode 17 alone up to
+divergence. The residuals \eqref{R} have exactly one root on their respective
+intervals: clearing positive denominators and substituting $Z=(l+rt)/(1+t)$
+gives polynomials whose coefficient signs certify positivity or a single
+crossing on $(l,r)$ by Descartes' rule. The derivations and integer scalings
+are in \texttt{code/phase-proof.md}.
+
+\block{Bounding the saving at every share.}
+Write $u=1-b_i$, $v=1-b_j$, $w'=1-b_ib_j$, $m_i=a_i/u$ and $m_j=a_j/v$.
+Supporting the convex excess numerator at equal shares from each side bounds
+any cost below by the least of the alternating cost and
+\[
+ J_i-\frac{(m_i-m_j)^2 b_i u v^2}{n_i(w')^2},\qquad
+ J_j-\frac{(m_i-m_j)^2 b_j v u^2}{n_j(w')^2}.
+\]
+These two bounds allow savings strictly below the claimed peak. The alternating
+cost divided by the cheaper constant decreases up to the tie and increases
+afterwards. \texttt{gain.py} verifies the derivative signs, the two bounds and
+all other constants at each tie.
+
+\block{Independent cross-checks.}
+Separately written code (\texttt{code/independent/}) recomputes the entry,
+exit and tie values and the three peaks at 50 digits and agrees to all
+printed digits; confirms with interval arithmetic that at $\alpha=0.005$ every
+mode has $g,R\ge0$ against 375; compares, at 41 values of $\alpha$, the best
+constant, the best two-length Sturmian word (periods up to 12) and a brute
+force over all five-letter words of period at most 5, finding no five-letter
+word that beats the best pair; and computes grid lower bounds
+(Theorem~\ref{grid}, floating point) at six parameters, each consistent with
+the claimed optimum.
+
+%=====================================================================
+\secx{Which decisions survive rounding?}\label{sec:round}
+Let each failure rate vary independently by half a unit of its last printed
+decimal. In order of length the closed intervals are
+\[
+ [.215,.225],\quad[.065,.075],\quad[.0155,.0165],\quad
+ [.0035,.0045],\quad[.0005,.0015].
+\]
+Every table in this box still has three nonempty mixing intervals, but for each
+pair the earliest possible exit precedes the latest possible entry. Thus there
+is \emph{no single} $\alpha$ at which the rounded inputs alone force a mixed
+policy for all compatible tables. For the first pair the entry ranges from
+.002539 to .003516 and the exit from .002731 to .003734.
+
+\begin{center}
+\includegraphics[width=.92\linewidth]{data/frequencies.pdf}
+\end{center}
+{\small\textbf{Figure 5.} Optimal share of the longer length for the reported
+rates and for two opposite corners of the rounding box. The earlier switch uses
+the higher short error and lower long error; the later switch reverses them.
+The curves illustrate the calculation; the proof uses polynomial inequalities on
+the whole box.}\par
+
+To verify the moving boundaries, clear the positive denominator in
+$R_{i\mid j}$. The polynomial has degree at most one in $\epsilon_i$ and two in
+$\epsilon_j$; normalise it by $Z^{25}(Z-1)^2$. The six Bernstein coefficients on
+the error rectangle have matching strict derivative signs in $Z$ and cross in
+the same direction. At a root the residual increases with $\epsilon_i$ and
+decreases with $\epsilon_j$, which locates the extreme crossings. The code
+checks these statements and the deletion inequalities with 183 sign tests.
+
+\block{A decision under uncertainty.}
+For any fixed schedule, higher error rates increase the expected cost weakly by
+\eqref{aff}. Hence the schedule that is optimal at the simultaneous upper corner
+minimises the worst-case cost over the box. At $Z=1.358$ the lower corner gives
+the period $400,400,425$, the printed rates give $400,425$, and the upper corner
+gives $400,425,400,425,425$. This last policy has worst-case penalty $8609.21$
+against $8660.22$ for the best worst-case constant. (Minimising regret would be a
+different objective.) The box represents decimal precision only.
+
+%=====================================================================
+\secx{How much can sampling error change?}\label{sec:sampling}
+Suppose each printed rate came from $N=200{,}000$ independent Bernoulli trials
+at a common rate for that length, rounded to the nearest unit in the last
+displayed decimal, with the five lengths fixed in advance. No independence
+between lengths is needed. The number of trials and the rates come from
+\cite{wj}; the sampling and rounding assumptions are ours and cannot be
+verified from the table.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}\toprule
+Length & Possible failures & Lower probability & Upper probability\\\midrule
+325 &43,000--45,000 &.21260&.22746\\
+350 &13,000--15,000 &.06355&.07656\\
+375 &3,100--3,300 &.01478&.01726\\
+400 &700--900 &.00316&.00491\\
+425 &100--300 &.00037&.00175\\\bottomrule
+\end{tabular}
+\end{center}
+
+\block{Simultaneous coverage.}
+The box contains every compatible set of two-sided $99\%$ exact binomial
+intervals \cite{cp}. To see this, invert the two tails, each at $.005$. At the
+lower candidate $p$ use the smallest count $k$ and check $\Pr_p(X\ge k)<.005$; at
+the upper candidate use the largest count and check $\Pr_p(X\le k)<.005$. Tail
+monotonicity covers intermediate counts. Writing $r$ for the next mass outwards
+divided by the mass at $k$, successive ratios decrease, so the first mass
+$\binom Nk p^k(1-p)^{N-k}$ divided by $1-r$ bounds the tail. All ten bounds are
+below $.005$ by exact integer comparison. The union bound gives at least $95\%$
+simultaneous coverage for this procedure under the stated design.
+
+\block{What survives.}
+Over this whole box, repeating 350 minimises ordinary age and repeating 375
+minimises exponential age at $\alpha=.005$. Every table still has three mixing
+intervals. The first starts between $.002355$ and $.003723$; the last ends
+between $.011396$ and $.013960$; the divergence threshold lies between $.014937$
+and $.018593$ (all rounded to the nearest millionth). \texttt{sampling.py} checks eight rectangles
+covering the box with 183 polynomial tests each. For ordinary age it suffices to
+check $g$ and $R$ at corners, since each is affine in the competing error and
+concave in the reference fixed point.
+
+\block{A changed decision, under one criterion.}
+At $Z=1.358$ and under the minimax-cost criterion over this box, the worst cost
+of alternating 400 and 425 is $9421.97$, the period chosen against rounding
+alone costs up to $9360.38$, and repeating 425 minimises the worst cost at
+$9234.59$. This compares three fixed scheduling rules on the same uncertain
+menu; it does not imply a $95\%$ probability that 425 is optimal for the unknown
+simulation rates.
+
+%=====================================================================
+\secx{The continuous-menu limit}\label{sec:continuous}
+Real systems often offer many code lengths, sometimes nearly a continuum (for
+example by puncturing or shortening a mother code). Does mixing still pay when
+the menu is fine? Identity \eqref{two} gives a local answer.
+
+\begin{prop}[Local dithering test]\label{local}
+Let a menu contain all lengths near $n^*$, with coefficients $a(n),b(n),d(n)$
+twice differentiable at $n^*$, $b(n^*)<1$, and suppose the constant cost $J(n)$
+has an interior local minimum at $n^*$. Write $z(n)=a(n)/(1-b(n))$ and
+\[
+ \kappa=n^*J''(n^*)-2\big(1-b(n^*)\big)z'(n^*)^2 .
+\]
+Then the residual of length $n^*+\delta$ against the anchor $n^*$ is
+$R=\tfrac12\kappa\delta^2+o(\delta^2)$. If $\kappa<0$, mixing $n^*$ with any
+sufficiently close length is strictly better than repeating $n^*$; if
+$\kappa>0$, no single nearby length can be mixed in profitably. For ordinary age
+$J(n)=n/2+z(n)$, so $z'(n^*)=-1/2$ and
+\[
+ \kappa=n^*z''(n^*)-\tfrac12\big(1-\epsilon(n^*)\big).
+\]
+\end{prop}
+\begin{proof}
+By \eqref{two} with anchor $n^*$ and alternative $n=n^*+\delta$ (stable for small
+$\delta$), $R=n(J(n)-J(n^*))-(1-b(n))(z(n)-z(n^*))^2$. Since $J'(n^*)=0$,
+$J(n)-J(n^*)=\tfrac12J''(n^*)\delta^2+o(\delta^2)$ and
+$z(n)-z(n^*)=z'(n^*)\delta+o(\delta)$, which gives the expansion. The signs then
+follow from Theorem~\ref{main}.
+\end{proof}
+Mixing nearby lengths thus pays only when the constant cost is unusually flat at
+its minimum compared with how fast the steady state moves with length. Exact
+rational checks on synthetic menus with $\kappa$ of either sign confirm the
+expansion ($R/\delta^2\to\kappa/2$) and the predicted sign of the saving.
+
+\block{The five-code menu made continuous.}
+To ask what the published example would look like with a fine menu, we fit two
+smooth error curves through the five published rates: a cubic in $\log\epsilon$
+(fit A) and a Gaussian-tail curve $\epsilon(n)=Q((n-\mu)/\sigma)$ fitted on the
+probit scale (fit B). Both are assumptions, not measurements; fit A agrees with
+the printed rates to within $5\%$ at the five lengths, fit B to within $35\%$. For ordinary age and for 23 values of $\alpha$ between $0.001$ and
+$0.015$, computed at 50 digits on $325\le n\le425$:
+\begin{itemize}\itemsep1pt
+\item $\kappa>0$ at every interior optimum (for ordinary age $\kappa\approx26$
+for fit A and $18$ for fit B);
+\item the exact residual $R(n_1)$ of every alternative $n_1$ on a grid of
+$0.25$ channel uses is nonnegative, so no two-length mix beats the best single
+length;
+\item floating-point grid lower bounds (Theorem~\ref{grid}) on dense menus
+(every length for ordinary age, every fifth length for the exponential
+parameters at the three ties) show that \emph{no schedule of any kind} beats
+the best single length by more than $0.0016$--$0.024\%$, the resolution of the
+grid.
+\end{itemize}
+In contrast, the 25-unit menu allows savings up to $2.108\%$. The published rates
+belong to a particular decoder: the normal approximation to the best finite-length
+code on the same channel gives about $0.015$ at 325 channel uses, against the
+published $0.22$, so the fits say nothing about better codes. At the third tie
+($\alpha=0.012211$) the best intermediate length (about 409 to 414 under the two
+fits) costs about $11$--$12\%$ less than the optimal mix of 400 and 425
+(Figure~\ref{fig:length}). Within these fits, the gains from mixing in the
+five-code example compensate for the coarse spacing of the menu: if an
+intermediate length is available, it beats alternation.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{figures/fig2_age_vs_length.pdf}
+\caption{Long-run cost of repeating one code length. Dots: the five published
+codes; open circle: the best one. Curves: the two smooth fits of the error rate
+(assumptions). Left, ordinary age: 350 is best and no schedule can improve on it.
+Right, exponential age at the 400/425 tie: the optimal mix of 400 and 425
+(horizontal line) beats both, but a length near 410 on either fitted curve would
+be better still. The 325 code has infinite cost at this $\alpha$.}\label{fig:length}
+\end{figure}
+
+%=====================================================================
+\secx{Using the results}\label{sec:use}
+\block{Step 1: is any search worthwhile?}
+For ordinary age compute $J_{\rm fix}=\min_i\{n_i/(1-\epsilon_i)+n_i/2\}$. With
+$s$ the shortest duration, set $e=(2-3s/J_{\rm fix})/(2-s/J_{\rm fix})$ (or use a
+known upper bound on the shortest length's failure probability) and read off
+$G(e)$ from Table~\ref{tab:G} or Figure~\ref{fig:ceil}. No schedule, however
+long its memory of past choices, can beat the best constant by more. For
+exponential age compute $B=\epsilon_se^{\alpha s}$ for a shortest length and use
+$\Gamma(B)$; for $B\le1/2$, $\Gamma(B)=(1-\sqrt{1-B})^2/2$.
+
+\block{Step 2: test the best constant.}
+Against the best constant, compute $g_i$ and $R_i$ for each alternative from
+\eqref{pars}--\eqref{R}. If all $R_i\ge0$ and the $g_i$ share a sign, the constant
+is optimal. A negative $R_i$ means mixing in length $i$ pays
+(Theorem~\ref{main}); the optimal share and the evenly spaced word follow from
+\eqref{J}--\eqref{word}.
+
+\block{Step 3: prefer a finer menu to mixing.}
+If code lengths can be tuned continuously, compute $\kappa$ of
+Proposition~\ref{local}. In the five-code example an intermediate length would
+outperform any mix.
+
+\block{The calculator.}
+\texttt{code/decide.py} implements Steps 1--2 with exact rationals for any menu
+entered as \texttt{duration,error} pairs, and the certified grid bounds of
+Theorem~\ref{grid} for larger menus (reporting the best schedule found and the
+optimality gap).
+
+\block{The published two-length benchmark.}
+\cite[§I]{wj} reported a reduction from about 60 to 48 for lengths $50,121$,
+errors $0.35,0.02$ and $\alpha=0.02$. Seven shorter transmissions followed by one
+longer one ($r=7$) is globally optimal: the signs in \eqref{test} are certified
+by $-140.323<B_-<-140.322$ and $202.810<B_+<202.811$. The unscaled penalties are
+$62.46746$ and $60.20099$ for the constants and $47.77569$ for the optimum, a
+reduction of $20.63969\%$ (\texttt{benchmarks.py}, using degree-32 Taylor
+enclosures; independently reproduced at 50 digits).
+
+%=====================================================================
+\secx{Limitations}\label{sec:limits}
+\begin{itemize}\itemsep1pt
+\item \emph{Model.} Independent losses given the schedule, back-to-back
+transmissions, a fresh update per transmission, and no feedback of any kind.
+Burst losses (for example Gilbert--Elliott channels) would change the products
+in all proofs; queueing, waiting, random arrivals and delivery feedback change
+the decision problem.
+\item \emph{Inputs.} The five-code results are exact consequences of five
+published simulated estimates. No raw counts, rounding convention or decoder
+traces were available, and we did not rerun the simulation. The sampling box
+rests on assumptions we cannot verify.
+\item \emph{Exponential penalty.} A particular application must calibrate
+$\alpha$. The exponential ceiling is informative only when the shortest
+length's multiplier is well below one.
+\item \emph{Continuous menu.} The conclusions of Section~\ref{sec:continuous}
+depend on fitted error curves. Proposition~\ref{local} is local; multi-length
+schedules on dense menus were bounded numerically, not certified.
+\item \emph{Scope of checking.} The two-source corollary in the appendix
+received less independent checking than the main results. No result is
+formalised in a proof assistant, and the report has not been peer reviewed.
+\end{itemize}
+
+\secx{Summary}
+Without acknowledgements, choosing packet lengths for freshness is a
+deterministic problem about sequences. For two lengths a single number $R$
+decides whether to stick with one length; when mixing helps, the less frequent
+length should be spread as evenly as possible. For mean age, mixing can never
+save more than $4.2\%$, and far less when short packets are fairly reliable;
+for the published five-code example it cannot save anything. Under an
+exponential penalty mixing can save much more, and the multiplier of the
+shortest length bounds the gain. On the published codes mixing helps only in
+three narrow ranges of the penalty parameter, by at most $2.1\%$, and the
+evidence suggests that a finer menu of code lengths would be the better remedy.
+
+%=====================================================================
+\appendix
+\secx{Appendix: two sources sharing a link}\label{sec:twosource}
+Liyanaarachchi, Ulukus and Akar \cite{lua} optimise cyclic schedules for two
+sources with packet drops by balancing the intervening transmission counts. The
+same word solves an unrestricted open-loop problem with a continuous choice of
+frequency. We give the precise random-time qualification because a ratio at
+block boundaries need not automatically control a fixed time horizon.
+
+\begin{cor}\label{twosource}
+Action $i$ updates source $i$ for $i=0,1$. Initial ages are fixed and finite.
+Given the word, durations are independent and nonnegative, with a fixed law per
+action, positive mean $n_i$ and finite second moment. Success events are
+independent of durations and of each other, with positive success probability
+for each transmitted source. For a positively weighted sum of mean ages, minimise
+the sum of the two fixed-share costs of Theorem~\ref{main}, each using its own
+source as mode 0 and the complementary share. A single word \eqref{word} attains
+this minimum. For exponential penalties the same holds assuming finite duration
+exponential moments at the respective parameters, with infinite value if no share
+is jointly stable. Independent randomisation cannot improve either result. The
+scheduler observes neither outcomes nor durations.
+\end{cor}
+\begin{proof}
+For duration $Y_i$ use $a_i=n_i$, $d_i=\E Y_i^2/2$ and $b_i$ equal to the
+probability of no delivery to the source under consideration, which is one when
+that source is not selected. For the exponential criterion use
+$a_i=d_i=\E\exp(\alpha Y_i)-1$, $b_i=(1+a_i)\Pr(\text{no delivery})$, and divide by
+$\alpha$. These follow by independence in \eqref{aff}. For either source the gaps
+between its letters in a mechanical word are balanced, also for the complementary
+word by exchanging floor and ceiling, so both lower bounds at each common share
+are attained. If a source lacks a stable action the result is infinite;
+otherwise compactness and lower semicontinuity give attainment.
+
+For the calendar-time lower bound, truncate to the last $h$ durations plus the
+current one, starting the age at zero there and clipping each duration at $M$.
+The block rewards decrease weakly and are bounded. By the strong law on each
+residue class modulo $h+1$, their averages differ from their expected averages
+by $o(1)$ almost surely, and the total duration differs from its expected sum by
+$o(N)$ over $N$ blocks because variances are bounded. Use the empirical
+subsequence argument of Section~\ref{sec:even}, then increase $h$ and $M$. This
+gives the lower bound pathwise at completion times; successive cumulative
+durations have ratio tending to one, so nonnegativity and Fatou's lemma give the
+expected calendar-time bound.
+
+For the upper bound on the balanced word the expected block rewards are
+uniformly bounded. Count full rewards for blocks starting by time $T$.
+Conditional on losses, each reward increases with the durations while the start
+indicator decreases, so their product has expectation at most the product of
+expectations (condition on one independent coordinate at a time). For indices
+beyond $(1+\delta)T/\bar n$, with $\bar n$ the mean duration of the word, start
+probabilities decay exponentially in the index by a Laplace-transform bound. The
+remaining rewards give at most $1+\delta$ times the claimed limit; let
+$\delta\downarrow0$.
+\end{proof}
+
+\secx{Appendix: verification and reproducibility}
+\block{Main suite.} Run \texttt{python3 run.py} (Python 3.11 or later, standard
+library only). It runs the exact certificates (\texttt{phase.py},
+\texttt{gain.py}, \texttt{rounding.py}, \texttt{sampling.py}, \texttt{check.py},
+\texttt{benchmarks.py}, \texttt{limits.py}, \texttt{grid.py}) and seven calculator
+tests, regenerates \texttt{data/}, and reports whether the regenerated files are
+byte-identical to the shipped ones. It takes 10 to 20 seconds on a laptop.
+Independently of the mode deletions, at $Z=1.36$ the graph with 58,427
+vertices brackets the optimum between 8001.27 and 8003.57, and a four-piece
+potential in \texttt{grid.py} certifies the alternating period on the continuous
+state space.
+
+\block{Independent checks.} The scripts in \texttt{code/independent/} were
+written separately from the main suite and need \texttt{mpmath},
+\texttt{sympy} and \texttt{numpy}. They recheck the identities, the ceilings
+and their extremal values, the five-code transitions and peaks, the benchmark,
+random and adversarial searches against Theorems~\ref{main}, \ref{limit} and
+\ref{explimit}, the grid lower bounds, and the continuous-menu calculations.
+The README lists the commands and run times. Only the proofs and the exact sign
+checks extend beyond the tested points.
+
+\begingroup\small
+\renewcommand{\refname}{\textcolor{deep}{\sffamily References}}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\bibitem{agh2000} Altman, E., Gaujal, B., \& Hordijk, A. (2000). Balanced
+sequences and optimal routing. \emph{Journal of the ACM, 47}(4), 752--775.
+\url{https://doi.org/10.1145/347476.347482}
+\bibitem{agh2003} Altman, E., Gaujal, B., \& Hordijk, A. (2003).
+\emph{Discrete-event control of stochastic networks: Multimodularity and
+regularity} (Lecture Notes in Mathematics, Vol. 1829). Springer.
+\url{https://doi.org/10.1007/b93837}
+\bibitem{arafa2020} Arafa, A., Banawan, K., Seddik, K.~G., \& Poor, H.~V. (2020).
+Timely estimation using coded quantized samples. In \emph{2020 IEEE International
+Symposium on Information Theory} (pp. 1812--1817).
+\url{https://doi.org/10.1109/ISIT44484.2020.9174086}
+\bibitem{bousch2000} Bousch, T. (2000). Le poisson n'a pas d'ar\^etes.
+\emph{Annales de l'Institut Henri Poincar\'e (B) Probabilit\'es et Statistiques, 36}(4),
+489--508. \url{https://doi.org/10.1016/S0246-0203(00)00132-1}
+\bibitem{bq} Bressaud, X., \& Quas, A. (2007). Rate of approximation of
+minimizing measures. \emph{Nonlinearity, 20}(4), 845--853.
+\url{https://doi.org/10.1088/0951-7715/20/4/003}
+\bibitem{bs1994} Bullett, S., \& Sentenac, P. (1994). Ordered orbits of the
+shift, square roots, and the devil's staircase. \emph{Mathematical Proceedings of
+the Cambridge Philosophical Society, 115}(3), 451--481.
+\url{https://doi.org/10.1017/S0305004100072236}
+\bibitem{ceran2019} Ceran, E.~T., G\"und\"uz, D., \& Gy\"orgy, A. (2019). Average
+age of information with hybrid ARQ under a resource constraint. \emph{IEEE
+Transactions on Wireless Communications, 18}(3), 1900--1913.
+\url{https://doi.org/10.1109/TWC.2019.2899303}
+\bibitem{cp} Clopper, C.~J., \& Pearson, E.~S. (1934). The use of confidence
+or fiducial limits illustrated in the case of the binomial.
+\emph{Biometrika, 26}(4), 404--413.
+\url{https://doi.org/10.1093/biomet/26.4.404}
+\bibitem{hajek1985} Hajek, B. (1985). Extremal splittings of point processes.
+\emph{Mathematics of Operations Research, 10}(4), 543--556.
+\url{https://doi.org/10.1287/moor.10.4.543}
+\bibitem{kaul2012} Kaul, S., Yates, R., \& Gruteser, M. (2012). Real-time status:
+How often should one update? In \emph{2012 Proceedings IEEE INFOCOM}
+(pp. 2731--2735). \url{https://doi.org/10.1109/INFCOM.2012.6195689}
+\bibitem{lua} Liyanaarachchi, S., Ulukus, S., \& Akar, N. (2024). Minimizing the
+age of two heterogeneous sources with packet drops via cyclic schedulers. In
+\emph{2024 58th Asilomar Conference on Signals, Systems, and Computers}
+(pp. 1--5). \url{https://doi.org/10.1109/IEEECONF60004.2024.10942797}
+\bibitem{lv} Loxton, J.~H., \& van der Poorten, A.~J. (1977).
+Arithmetic properties of certain functions in several variables III.
+\emph{Bulletin of the Australian Mathematical Society, 16}(1), 15--47.
+\url{https://doi.org/10.1017/S0004972700022978}
+\bibitem{sun2017} Sun, Y., Uysal-Biyikoglu, E., Yates, R.~D., Koksal, C.~E., \&
+Shroff, N.~B. (2017). Update or wait: How to keep your data fresh. \emph{IEEE
+Transactions on Information Theory, 63}(11), 7492--7508.
+\url{https://doi.org/10.1109/TIT.2017.2735804}
+\bibitem{ve} van Enter, A.~C.~D., Koivusalo, H., \& Mi\k{e}kisz, J. (2020).
+Sturmian ground states in classical lattice-gas models.
+\emph{Journal of Statistical Physics, 178}(3), 832--844.
+\url{https://doi.org/10.1007/s10955-019-02464-4}
+\bibitem{wj} Wegener, M., \& Jorswieck, E.~A. (2026). \emph{Open-loop
+transmission with discrete blocklengths: Characterization of AoI-optimal
+schedules} [Preprint]. arXiv. \url{https://doi.org/10.48550/arXiv.2608.02231}
+\bibitem{yates2017erasure} Yates, R.~D., Najm, E., Soljanin, E., \& Zhong, J.
+(2017). Timely updates over an erasure channel. In \emph{2017 IEEE International
+Symposium on Information Theory} (pp. 316--320).
+\url{https://doi.org/10.1109/ISIT.2017.8006541}
+\bibitem{survey} Yates, R.~D., Sun, Y., Brown, D.~R., III, Kaul, S.~K.,
+Modiano, E., \& Ulukus, S. (2021). Age of information: An introduction and survey.
+\emph{IEEE Journal on Selected Areas in Communications, 39}(5), 1183--1210.
+\url{https://doi.org/10.1109/JSAC.2021.3065072}
+\end{thebibliography}
+\endgroup
+\end{document}

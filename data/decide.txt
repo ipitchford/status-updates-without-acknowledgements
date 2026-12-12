@@ -1,0 +1,74 @@
+python3 code/decide.py 325,.22 350,.07 375,.016 400,.004 425,.001
+Result: optimal by common-sign constant test
+Repeat durations: 350
+Input positions (from 1): 2
+Best constant (duration 350) approximately 551.344086022
+Repeating schedule cost approximately 551.344086022
+Reduction against best constant approximately 0%
+Optimality gap at most 0%
+Lower bound on ordinary age: 551.3440860215053
+Upper bound on ordinary age: 551.3440860215054
+
+python3 code/decide.py 400,.004 425,.001 --z 1.358 --unit 25
+Result: optimal by binary slope test
+Repeat durations: 425 400
+Input positions (from 1): 2 1
+alpha = log(679/500)/25 (approximately 0.0122405211655)
+Best constant (duration 425) approximately 7702.75548385
+Repeating schedule cost approximately 7561.45400009
+Reduction against best constant approximately 1.83442775%
+Optimality gap at most 0%
+Lower bound on alpha times exponential penalty: 92.55613772970487
+Upper bound on alpha times exponential penalty: 92.55613772970488
+
+python3 code/decide.py 325,.22 350,.07 375,.016 400,.004 425,.001 --z 1.358 --unit 25 --step 1/4
+Grid mesh approximately 0.25 with 27644 states
+Result: certified grid bounds
+Note: best schedule found; not proved optimal. The optimum lies within the stated gap.
+Repeat durations: 400 425
+Input positions (from 1): 4 5
+alpha = log(679/500)/25 (approximately 0.0122405211655)
+Best constant (duration 425) approximately 7702.75548385
+Repeating schedule cost approximately 7561.45400009
+Reduction against best constant approximately 1.83442775%
+Optimality gap at most 0.0597350452%
+Lower bound on alpha times exponential penalty: 92.50088228592121
+Upper bound on alpha times exponential penalty: 92.55613772970488
+
+python3 code/decide.py 350,.07 375,.016 --z 2 --unit 25
+Every schedule has infinite average cost. No mode is stable.
+
+python3 code/decide.py 400,.004 425,.001 --z 1.358 --unit 25 --max-period 1
+Result: upper only (period cutoff 1)
+Repeat durations: 425
+Input positions (from 1): 2
+alpha = log(679/500)/25 (approximately 0.0122405211655)
+Best constant (duration 425) approximately 7702.75548385
+Repeating schedule cost approximately 7702.75548385
+Reduction against best constant approximately 0%
+Upper bound on alpha times exponential penalty: 94.28574153243553
+
+python3 code/decide.py 2,.5 3,.15 4,.05
+Grid mesh approximately 0.0625 with 68 states
+Result: certified grid bounds
+Note: best schedule found; not proved optimal. The optimum lies within the stated gap.
+Repeat durations: 2 2 2 3
+Input positions (from 1): 1 1 1 2
+Best constant (duration 2) approximately 5
+Repeating schedule cost approximately 4.99115357396
+Reduction against best constant approximately 0.176928521%
+Optimality gap at most 1.08665467%
+Lower bound on ordinary age: 4.9375
+Upper bound on ordinary age: 4.991153573956122
+
+python3 code/decide.py 2,.5 3,.15 3,.15
+Ignoring duplicate entry at position 3.
+Result: optimal by binary slope test
+Repeat durations: 2 2 2 3
+Input positions (from 1): 1 1 1 2
+Best constant (duration 2) approximately 5
+Repeating schedule cost approximately 4.99115357396
+Reduction against best constant approximately 0.176928521%
+Optimality gap at most 0%
+Lower bound on ordinary age: 4.991153573956121
+Upper bound on ordinary age: 4.991153573956122

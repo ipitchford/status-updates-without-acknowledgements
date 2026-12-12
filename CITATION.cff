@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it using these metadata."
+type: software
+title: "Status updates without acknowledgements: when mixing packet lengths pays, and by how much"
+abstract: "Unrefereed research candidate. A transmitter sends fresh status updates back to back over a lossy link and never learns which ones arrive. Each update can use one of a fixed menu of code lengths: longer codes fail less often but take longer. Without acknowledgements every policy is an open-loop schedule, and choosing one becomes a deterministic optimisation over infinite words. Wegener and Jorswieck (arXiv 2608.02231) showed that repeating one length is not always optimal for the age of information, gave sufficient conditions for it, and asked whether their conditions for the shorter of two lengths are also necessary. (1) Theorem 1: a single residual R decides, in both directions, whether repeating a given length is optimal against any one alternative; when R < 0 an evenly spaced (Sturmian) word at the share minimising J(r) is optimal over all open-loop schedules, including randomised ones. This answers the necessity question, with two exact boundary examples (Section 4.1). (2) Theorem 6 and Corollary 7 (ordinary average age): no schedule beats the best single length by more than G(e) when a shortest length fails with probability at most e; the supremum over all finite menus is exp(−T)/9 ≈ 4.2153%, and the ceiling is 0.0369% when e ≤ 10%. Both bounds are sharp. (3) Theorem 8 (exponential age penalty): the sharp ceiling Γ(B) in terms of the multiplier B of a shortest length. (4) Theorem 9 (the five published LDPC code lengths 325 to 425, error rates 0.22 to 0.001): for mean age repeating 350 is optimal (cost 51275/93) and no schedule could beat it by more than 0.0991%; under the exponential penalty mixing pays only in three narrow intervals of the parameter α, with peak savings 0.1311%, 0.9869% and 2.1080%, proved by exact polynomial sign certificates. Rounding and sampling sensitivity are analysed in Sections 11 and 12. (5) Proposition 10 and Section 13 (continuous menus): a local dithering test, and a numerical, fit-dependent analysis indicating that on smooth error curves fitted to the five published points no two-length mix beats the best single length and no schedule beats it by more than 0.0016% to 0.024% (the grid resolution). (6) Also: an optimal finite period for algebraic inputs (Theorem 2, importing Loxton and van der Poorten 1977), finite-graph bounds and an approximation rate for any finite menu (Theorems 4 and 5, the rate importing Bressaud and Quas 2007), the published 50/121 benchmark solved exactly (seven short transmissions per long one, a 20.63969% reduction), and a corollary for two sources sharing a link (Corollary 11), whose proof received less independent checking than the rest. Scope: The model assumes independent losses, back-to-back transmissions, a fresh update per transmission and no feedback of any kind; burst losses, queueing and acknowledgements are outside it. The five-code results are exact consequences of five published simulated error rates (no raw counts; the simulation was not repeated). The continuous-menu conclusions are numerical and depend on fitted error curves. The two-source corollary was checked less independently than the main results. Assurance: AI-assisted; internally checked; not peer reviewed; not formalised in a proof assistant. Separately written code recomputed every headline number with exact rationals, 50-digit or interval arithmetic, with randomised and adversarial searches for counterexamples; the proofs were read adversarially in an internal AI-assisted review, which is not peer review. The objections and responses are in REVIEW.md. At release the frozen package was replayed once from a fresh extraction: the exact suite regenerated every data file byte for byte, the six independent scripts reproduced their recorded outputs, and deliberately altered copies of a recorded output and of an exact claim were rejected."
+authors:
+  - name: "Anonymous"
+version: "0.1.0-candidate"
+date-released: "2026-12-12"
+doi: "10.5281/zenodo.25136092"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25136092"
+    description: "This version"
+  - type: doi
+    value: "10.5281/zenodo.25136091"
+    description: "All versions (concept DOI)"
+repository-code: "https://github.com/ipitchford/status-updates-without-acknowledgements"
+url: "https://evidencepress.org/releases/status-updates-without-acknowledgements/"
+license:
+  - CC0-1.0
+  - MIT
+keywords:
+  - "age of information"
+  - "status updates"
+  - "open-loop scheduling"
+  - "no feedback"
+  - "blocklength"
+  - "Sturmian words"
+  - "balanced sequences"
+  - "exponential age penalty"
+  - "LDPC codes"
+  - "ergodic optimisation"
+preferred-citation:
+  type: article
+  title: "Status updates without acknowledgements: when mixing packet lengths pays, and by how much"
+  authors:
+    - name: "Anonymous"
+  year: 2026
+  doi: "10.5281/zenodo.25136092"
+  publisher:
+    name: "Zenodo"
+  notes: "Version 0.1.0-candidate; unrefereed"

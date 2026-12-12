@@ -1,0 +1,18 @@
+ord e 0.1 K 2 gain/cap 1.000000 ok
+ord e 0.1 K 3 gain/cap 1.000000 ok
+ord e 0.5 K 2 gain/cap 1.000000 ok
+ord e 0.5 K 3 gain/cap 0.370302 ok
+ord e 0.9 K 2 gain/cap 1.000000 ok
+ord e 0.9 K 3 gain/cap 0.972633 ok
+exp B 0.25 s 3.0 K 2 start gain/cap 0.6711 best gain/cap 0.671132 ok
+exp B 0.25 s 3.0 K 3 start gain/cap 0.6711 best gain/cap 0.671132 ok
+exp B 0.25 s 6.0 K 2 start gain/cap 0.8290 best gain/cap 0.828995 ok
+exp B 0.25 s 6.0 K 3 start gain/cap 0.8290 best gain/cap 0.828995 ok
+exp B 0.5 s 3.0 K 2 start gain/cap 0.6915 best gain/cap 0.691496 ok
+exp B 0.5 s 3.0 K 3 start gain/cap 0.2749 best gain/cap 0.643508 ok
+exp B 0.5 s 6.0 K 2 start gain/cap 0.8391 best gain/cap 0.839050 ok
+exp B 0.5 s 6.0 K 3 start gain/cap 0.8391 best gain/cap 0.839050 ok
+exp B 0.9 s 3.0 K 2 start gain/cap 0.7661 best gain/cap 0.766058 ok
+exp B 0.9 s 3.0 K 3 start gain/cap 0.7661 best gain/cap 0.766058 ok
+exp B 0.9 s 6.0 K 2 start gain/cap 0.8745 best gain/cap 0.874503 ok
+exp B 0.9 s 6.0 K 3 start gain/cap 0.8745 best gain/cap 0.874503 ok
